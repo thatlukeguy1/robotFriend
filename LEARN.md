@@ -837,6 +837,20 @@ lead. The official Pi charger (3 A) is fine for testing, not for the finished ro
 5. **Thick (20 AWG), short wires** from the supply to the rail. Thin, long wires
    waste voltage; the Pi then shows a lightning-bolt warning.
 
+### She's on the screen but not on the network
+
+If SSH and `bolt.local` stop answering but her face still shows, the Pi is running and only its
+Wi-Fi is down. Plug an Ethernet cable into the router, SSH to the address the router shows, and run
+`nmcli device status`. If `wlan0` says `disconnected` and the NetworkManager log shows no attempt
+to join, its saved Wi-Fi settings no longer match the router (a router update can do this). Join
+again on the Pi itself (the password is typed at the hidden prompt, never pasted anywhere):
+
+```bash
+sudo nmcli --ask device wifi connect "YourWifiName"
+```
+
+then `nmcli connection show`, and delete any old Wi-Fi entry (often `preconfigured`).
+
 ### Is it working? Ask the Pi
 
 ```bash
@@ -1126,7 +1140,12 @@ sudo apt install -y python3-spidev && sudo raspi-config nonint do_spi 0 && sudo 
 cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.screen test
 ```
 - **Completely dark:** no power: check VCC, GND and LED with the multimeter (5 V and 3.3 V).
+- **Dark, but she still talks:** the program is fine; the LED (backlight) wire is off pin 16.
+- **Flickering fast:** the LED wire is on the wrong pin, usually pin 18 (DC) next door, which
+  switches thousands of times a second while the screen draws.
 - **White but no picture:** the data isn't arriving: beep-test CS, RESET, DC, SDI and SCK.
+  (This happened once: the DC wire on pin 18 had slipped off while the LED wire next to it was
+  being reseated. Jumper wires on neighbouring pins knock each other loose: check both.)
 - **Speckles or stripes:** slow it down with `SCREEN_MHZ` in `bolt.env` (12 is the default).
 
 Once it works, Bolt's body animates the face by itself (read the LESSON in
