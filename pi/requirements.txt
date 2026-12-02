@@ -13,3 +13,5 @@ pytest
 opencv-python-headless
 # telling Home Assistant about the Pi (ha_sensors.py)
 paho-mqtt>=2,<3
+# the servo board (servos.py), over I2C
+smbus2>=0.4,<1

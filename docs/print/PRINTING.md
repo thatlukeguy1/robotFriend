@@ -82,10 +82,13 @@ Send `ORDER.md` (one page for the printer) and the `stl` folder, or the ready-ma
 | M3 × 16 mm bolt, M3 nylon lock nut, 2 washers | 1 set | the head's hinge |
 | M3 bolts and nuts to suit your bearing | 8 | bearing to deck, disc to bearing |
 | Double-sided foam tape | a strip | the amp in its tray |
+| M3 bolts + nuts, long enough to pass through your speaker and its bracket (about 25 mm) | 2 | the speaker, with rubber washers |
 
 The servo horns' own little screws hold the horns to the hub and to the head.
 
-## 5. Putting it together (short version)
+## 5. Putting it together
+
+The full step-by-step booklet, with a picture of every step, is `assembly.pdf`. The short version:
 
 1. **Base:** Pi on its 4 standoffs (USB and network to the RIGHT, pins at the BACK), servo
    board on its 4, amp in its tray, speaker screwed to its bracket through rubber washers.

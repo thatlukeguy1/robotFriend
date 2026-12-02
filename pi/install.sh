@@ -9,6 +9,7 @@ echo "== 1/5 System packages (sound library, Python tools)"
 sudo apt-get update
 sudo apt-get install -y python3-venv python3-gpiozero python3-spidev python3-picamera2 fonts-noto-color-emoji libportaudio2
 sudo raspi-config nonint do_spi 0  # switch on SPI, for the screen
+sudo raspi-config nonint do_i2c 0  # switch on I2C, for the servo board
 
 echo "== 2/5 Python environment"
 # --system-site-packages lets us use the Pi's own GPIO library for the button.

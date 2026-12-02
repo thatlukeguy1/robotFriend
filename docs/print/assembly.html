@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Riley Assembly Booklet</title>
+<style>
+  html, body { margin: 0; background: #fff; font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; }
+  #page { position: relative; width: 1600px; height: 1131px; overflow: hidden; background: #fff; }
+  #band { position: absolute; left: 0; top: 0; right: 0; height: 190px; padding: 34px 48px 0 48px; box-sizing: border-box; display: flex; gap: 28px; }
+  #num { font-size: 120px; font-weight: 700; line-height: 0.85; min-width: 110px; }
+  #words { flex: 1; }
+  #title { font-size: 34px; font-weight: 700; margin: 4px 0 10px; }
+  #text { font-size: 21px; line-height: 1.38; max-width: 1060px; }
+  #hardware { position: absolute; right: 44px; bottom: 40px; border: 2px solid #1a1a1a; border-radius: 14px; padding: 14px 20px; background: #fff; font-size: 20px; min-width: 260px; }
+  #hardware b { display: inline-block; min-width: 44px; font-size: 24px; }
+  #hardware .row { margin: 6px 0; }
+  #command { position: absolute; left: 44px; bottom: 40px; border: 2px solid #c62828; border-radius: 14px; padding: 12px 18px; background: #fff; max-width: 760px; }
+  #command .t { font-size: 20px; font-weight: 700; color: #c62828; margin-bottom: 6px; }
+  #command code { font: 17px Menlo, "DejaVu Sans Mono", monospace; background: #f3f3f3; padding: 6px 8px; border-radius: 6px; display: block; }
+  #note { position: absolute; left: 44px; bottom: 40px; font-size: 22px; font-weight: 700; color: #2e5aa8; }
+  #foot { position: absolute; right: 44px; top: 18px; font-size: 15px; color: #888; }
+  #scene { position: absolute; left: 0; top: 190px; width: 1600px; height: 941px; }
+  .cover h1 { font-size: 64px; margin: 0 0 6px; }
+  .cover { position: absolute; inset: 0; padding: 50px 60px; box-sizing: border-box; }
+  .cover img { position: absolute; right: 30px; top: 120px; width: 900px; }
+  .cover .list { font-size: 21px; line-height: 1.6; max-width: 640px; }
+  .cover h2 { font-size: 26px; margin: 26px 0 6px; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="page"></div>
+<script type="module">
+// One page of Riley's assembly booklet: ?step=0 is the cover, then one page per step in assembly.json.
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+
+const stepNo = Number(new URLSearchParams(location.search).get("step") || 0);
+const data = await (await fetch("assembly.json")).json();
+const page = document.getElementById("page");
+const total = data.steps.length;
+
+if (stepNo === 0) {
+  const kinds = {};
+  for (const s of data.steps) for (const [q, what] of s.hardware) {
+    const n = parseInt(q) || 0; if (!(what in kinds)) kinds[what] = 0; kinds[what] += n;
+  }
+  page.innerHTML = `<div class="cover"><h1>Riley</h1><div style="font-size:26px;color:#666">putting the printed body together</div>
+    <img src="render-hero.png">
+    <h2>The printed parts</h2><div class="list">head front · black face plate · head back<br>base frame · base deck<br>drive disc (with the yoke's arms) · horn hub</div>
+    <h2>Screws and bits</h2><div class="list">${Object.entries(kinds).map(([w, n]) => `${n ? n + "× " : ""}${w}`).join("<br>")}</div>
+    <h2>Tools</h2><div class="list">small Phillips screwdriver · 5.5 mm spanner or pliers (M3 nuts) · pencil</div></div>`;
+  window.done = true;
+} else {
+  const st = data.steps[stepNo - 1];
+  page.innerHTML = `<div id="band"><div id="num">${stepNo}</div><div id="words"><div id="title">${st.title}</div><div id="text">${st.text}</div></div></div>
+    <div id="foot">Riley · assembly · ${stepNo} / ${total}</div><canvas id="scene"></canvas>
+    ${st.hardware.length ? `<div id="hardware">${st.hardware.map(([q, w]) => `<div class="row"><b>${q}</b> ${w}</div>`).join("")}</div>` : ""}
+    ${st.command ? `<div id="command"><div class="t">⚠ ${st.command[0]}</div><code>${st.command[1]}</code></div>` : ""}
+    ${st.note ? `<div id="note">${st.note}</div>` : ""}`;
+  await draw(st);
+  window.done = true;
+}
+
+async function draw(st) {
+  const canvas = document.getElementById("scene");
+  const W = 1600, H = 941;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color("#ffffff");
+  scene.add(new THREE.AmbientLight("#ffffff", 1.6));
+  const sun = new THREE.DirectionalLight("#ffffff", 1.6); sun.position.set(-1, 2, 1.5); scene.add(sun);
+  const back = new THREE.DirectionalLight("#ffffff", 0.6); back.position.set(1.5, 1, -1); scene.add(back);
+  const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);   // the model is z-up
+
+  const pale = (hex) => new THREE.Color(hex).lerp(new THREE.Color("#f6f6f4"), 0.72);
+  const loader = new STLLoader();
+  const stlCache = {};
+  async function geometryFor(item) {
+    if (item.kind === "stl") {
+      if (!stlCache[item.file]) stlCache[item.file] = toCreasedNormals(loader.parse(await (await fetch(item.file)).arrayBuffer()), Math.PI / 6);
+      return stlCache[item.file];
+    }
+    return null;
+  }
+  function cylBetween(p0, p1, r, mat) {
+    const a = new THREE.Vector3(...p0), b = new THREE.Vector3(...p1);
+    const g = new THREE.CylinderGeometry(r, r, a.distanceTo(b), 40);
+    const m = new THREE.Mesh(g, mat);
+    m.position.copy(a.clone().add(b).multiplyScalar(0.5));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    return m;
+  }
+  async function build(name, isNew) {
+    const it = data.items[name];
+    const colour = it.kind === "screw" ? "#8d9196" : it.colour;
+    const mat = new THREE.MeshStandardMaterial({ color: isNew ? new THREE.Color(colour) : pale(colour), roughness: 0.55, metalness: it.kind === "screw" ? 0.5 : 0.05 });
+    const group = new THREE.Group();
+    if (it.kind === "stl") {
+      const m = new THREE.Mesh(await geometryFor(it), mat);
+      m.position.set(...it.offset); group.add(m);
+    } else if (it.kind === "box") {
+      const s = it.max.map((v, i) => v - it.min[i]);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...s), mat);
+      m.position.set(...it.min.map((v, i) => v + s[i] / 2)); group.add(m);
+    } else if (it.kind === "cyl") {
+      group.add(cylBetween(it.p0, it.p1, it.r, mat));
+    } else if (it.kind === "screw") {
+      const h = new THREE.Vector3(...it.head), d = new THREE.Vector3(...it.dir).normalize();
+      const tip = h.clone().addScaledVector(d, it.len), headBack = h.clone().addScaledVector(d, -1.3);
+      group.add(cylBetween(h.toArray(), tip.toArray(), it.d / 2, mat));
+      group.add(cylBetween(headBack.toArray(), h.toArray(), it.d * 0.95, mat));
+    }
+    // crisp outlines, like a printed manual
+    group.traverse((o) => {
+      if (o.isMesh) {
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, it.kind === "stl" ? 28 : 40),
+          new THREE.LineBasicMaterial({ color: isNew ? "#1a1a1a" : "#c4c4c0" }));
+        e.position.copy(o.position); e.quaternion.copy(o.quaternion); group.add(e);
+      }
+    });
+    return group;
+  }
+
+  const focus = st.focus ? new Set(st.focus) : null;
+  for (const name of st.context) {
+    const g = await build(name, false); root.add(g);
+    g.userData.fit = !focus || focus.has(name);
+  }
+  for (const [name, off] of Object.entries(st.new)) {
+    const g = await build(name, true);
+    g.position.set(...off); root.add(g);
+    if (off.some((v) => v !== 0)) {
+      // a dashed line from where it waits to where it goes
+      const it = data.items[name];
+      let from;
+      if (it.kind === "screw") from = new THREE.Vector3(...it.head);
+      else { g.updateMatrix(); const b = new THREE.Box3().setFromObject(g, true); g.updateMatrixWorld(true);
+             b.makeEmpty(); g.traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone(); bb.applyMatrix4(new THREE.Matrix4().compose(o.position, o.quaternion, o.scale)); b.union(bb); } });
+             from = b.getCenter(new THREE.Vector3()); }
+      const pts = [from.clone().add(new THREE.Vector3(...off)), from];
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineDashedMaterial({ color: "#555", dashSize: 2.2, gapSize: 1.6 }));
+      line.computeLineDistances(); root.add(line);
+    }
+    g.userData.fit = true;
+  }
+  // aim: look along the step's view direction, then size the picture to what's in it
+  root.updateMatrixWorld(true);
+  const fit = new THREE.Box3();
+  root.children.forEach((g) => { if (g.userData.fit) fit.expandByObject(g); });
+  const centre = fit.getCenter(new THREE.Vector3());
+  const [vx, vy, vz] = st.view;
+  const dir = new THREE.Vector3(vx, vz, -vy).normalize();                         // model -> three coordinates
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+  cam.position.copy(centre).addScaledVector(dir, 1000); cam.up.set(0, 1, 0); cam.lookAt(centre);
+  cam.updateMatrixWorld(true);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const x of [fit.min.x, fit.max.x]) for (const y of [fit.min.y, fit.max.y]) for (const z of [fit.min.z, fit.max.z]) {
+    const v = new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse);
+    minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+  }
+  let w = (maxX - minX) * 1.12, h = (maxY - minY) * 1.12;
+  const aspect = W / H;
+  if (w / h > aspect) h = w / aspect; else w = h * aspect;
+  const mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+  Object.assign(cam, { left: mx - w / 2, right: mx + w / 2, top: my + h / 2, bottom: my - h / 2 });
+  cam.updateProjectionMatrix();
+  renderer.render(scene, cam);
+}
+</script></body></html>

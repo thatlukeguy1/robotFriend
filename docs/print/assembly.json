@@ -1,0 +1,2044 @@
+{
+ "items": {
+  "head_front": {
+   "kind": "stl",
+   "file": "stl/_world_head_front.stl",
+   "offset": [
+    0.0,
+    -41.5,
+    112.0
+   ],
+   "colour": "#e8dcc0"
+  },
+  "face_plate": {
+   "kind": "stl",
+   "file": "stl/_world_face_plate.stl",
+   "offset": [
+    0.0,
+    -55.8,
+    119.5
+   ],
+   "colour": "#16181c"
+  },
+  "head_back": {
+   "kind": "stl",
+   "file": "stl/_world_head_back.stl",
+   "offset": [
+    0.0,
+    -9.0,
+    80.5
+   ],
+   "colour": "#e8dcc0"
+  },
+  "base_frame": {
+   "kind": "stl",
+   "file": "stl/_world_base_frame.stl",
+   "offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "colour": "#d4aa3a"
+  },
+  "base_deck": {
+   "kind": "stl",
+   "file": "stl/_world_base_deck.stl",
+   "offset": [
+    0.0,
+    0.0,
+    40.7
+   ],
+   "colour": "#d4aa3a"
+  },
+  "drive_disc": {
+   "kind": "stl",
+   "file": "stl/_world_drive_disc.stl",
+   "offset": [
+    0.0,
+    -19.0,
+    58.0
+   ],
+   "colour": "#d4aa3a"
+  },
+  "horn_hub": {
+   "kind": "stl",
+   "file": "stl/_world_horn_hub.stl",
+   "offset": [
+    0.0,
+    -19.0,
+    53.2
+   ],
+   "colour": "#d4aa3a"
+  },
+  "Pi": {
+   "kind": "box",
+   "min": [
+    -58.0,
+    -8.0,
+    8.0
+   ],
+   "max": [
+    27.0,
+    48.0,
+    9.6
+   ],
+   "colour": "#2f8a46"
+  },
+  "Pi ports": {
+   "kind": "box",
+   "min": [
+    8.0,
+    -6.0,
+    9.6
+   ],
+   "max": [
+    30.0,
+    46.0,
+    24.0
+   ],
+   "colour": "#a7abb0"
+  },
+  "Pi screw 0": {
+   "kind": "screw",
+   "head": [
+    -54.5,
+    -4.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "Pi screw 1": {
+   "kind": "screw",
+   "head": [
+    3.5,
+    -4.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "Pi screw 2": {
+   "kind": "screw",
+   "head": [
+    -54.5,
+    44.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "Pi screw 3": {
+   "kind": "screw",
+   "head": [
+    3.5,
+    44.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "servo board": {
+   "kind": "box",
+   "min": [
+    40.0,
+    -24.0,
+    8.0
+   ],
+   "max": [
+    65.0,
+    39.0,
+    9.6
+   ],
+   "colour": "#3d6db5"
+  },
+  "board screw 0": {
+   "kind": "screw",
+   "head": [
+    43.0,
+    -20.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "board screw 1": {
+   "kind": "screw",
+   "head": [
+    62.0,
+    -20.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "board screw 2": {
+   "kind": "screw",
+   "head": [
+    43.0,
+    35.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "board screw 3": {
+   "kind": "screw",
+   "head": [
+    62.0,
+    35.5,
+    9.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 6.0,
+   "d": 2.5,
+   "label": "M2.5 \u00d7 6"
+  },
+  "amp": {
+   "kind": "box",
+   "min": [
+    40.0,
+    -53.0,
+    4.0
+   ],
+   "max": [
+    58.0,
+    -35.0,
+    5.6
+   ],
+   "colour": "#6b3fa0"
+  },
+  "speaker": {
+   "kind": "box",
+   "min": [
+    -35.0,
+    -53.0,
+    3.0
+   ],
+   "max": [
+    35.0,
+    -35.0,
+    33.0
+   ],
+   "colour": "#1b1b1b"
+  },
+  "speaker bolt 0": {
+   "kind": "screw",
+   "head": [
+    -31.0,
+    -53.0,
+    18.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 25.0,
+   "d": 3.0,
+   "label": "M3 bolt"
+  },
+  "speaker bolt 1": {
+   "kind": "screw",
+   "head": [
+    31.0,
+    -53.0,
+    18.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "len": 25.0,
+   "d": 3.0,
+   "label": "M3 bolt"
+  },
+  "pan servo": {
+   "kind": "box",
+   "min": [
+    -17.0,
+    -25.0,
+    20.700000000000003
+   ],
+   "max": [
+    6.0,
+    -13.0,
+    45.7
+   ],
+   "colour": "#2f6fd8"
+  },
+  "pan servo tabs": {
+   "kind": "box",
+   "min": [
+    -21.5,
+    -25.0,
+    37.7
+   ],
+   "max": [
+    10.5,
+    -13.0,
+    40.7
+   ],
+   "colour": "#2f6fd8"
+  },
+  "pan servo shaft": {
+   "kind": "cyl",
+   "p0": [
+    0.0,
+    -19.0,
+    45.7
+   ],
+   "p1": [
+    0.0,
+    -19.0,
+    51.7
+   ],
+   "r": 2.5,
+   "colour": "#f1f1f1"
+  },
+  "pan tab screw 0": {
+   "kind": "screw",
+   "head": [
+    -19.5,
+    -19.0,
+    37.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 6"
+  },
+  "pan tab screw 1": {
+   "kind": "screw",
+   "head": [
+    8.5,
+    -19.0,
+    37.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 6"
+  },
+  "bearing": {
+   "kind": "box",
+   "min": [
+    -36.0,
+    -55.0,
+    50.0
+   ],
+   "max": [
+    36.0,
+    17.0,
+    58.0
+   ],
+   "colour": "#b9bdc2"
+  },
+  "bearing bolt 0": {
+   "kind": "screw",
+   "head": [
+    -21.213203435596427,
+    -40.21320343559643,
+    51.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "bearing bolt 1": {
+   "kind": "screw",
+   "head": [
+    21.213203435596427,
+    -40.21320343559643,
+    51.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "bearing bolt 2": {
+   "kind": "screw",
+   "head": [
+    21.213203435596427,
+    2.2132034355964265,
+    51.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "bearing bolt 3": {
+   "kind": "screw",
+   "head": [
+    -21.213203435596427,
+    2.2132034355964265,
+    51.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "pan horn": {
+   "kind": "cyl",
+   "p0": [
+    0.0,
+    -19.0,
+    51.6
+   ],
+   "p1": [
+    0.0,
+    -19.0,
+    53.2
+   ],
+   "r": 10.0,
+   "colour": "#f1f1f1"
+  },
+  "horn screw 0": {
+   "kind": "screw",
+   "head": [
+    -7.0,
+    -19.0,
+    51.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "len": 4.0,
+   "d": 1.6,
+   "label": "horn screw"
+  },
+  "horn screw 1": {
+   "kind": "screw",
+   "head": [
+    7.0,
+    -19.0,
+    51.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "len": 4.0,
+   "d": 1.6,
+   "label": "horn screw"
+  },
+  "hub screw 0": {
+   "kind": "screw",
+   "head": [
+    6.429395695523604e-16,
+    -8.5,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 10"
+  },
+  "hub screw 1": {
+   "kind": "screw",
+   "head": [
+    -9.093266739736606,
+    -24.25,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 10"
+  },
+  "hub screw 2": {
+   "kind": "screw",
+   "head": [
+    9.093266739736602,
+    -24.250000000000004,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 10"
+  },
+  "disc bolt 0": {
+   "kind": "screw",
+   "head": [
+    21.213203435596427,
+    2.213203435596423,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "disc bolt 1": {
+   "kind": "screw",
+   "head": [
+    -21.213203435596423,
+    2.2132034355964265,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "disc bolt 2": {
+   "kind": "screw",
+   "head": [
+    -21.21320343559643,
+    -40.21320343559643,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "disc bolt 3": {
+   "kind": "screw",
+   "head": [
+    21.21320343559642,
+    -40.21320343559643,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10 + nut"
+  },
+  "pan centre screw": {
+   "kind": "screw",
+   "head": [
+    0.0,
+    -19.0,
+    62.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 14.0,
+   "d": 2.0,
+   "label": "horn's centre screw"
+  },
+  "deck screw 0": {
+   "kind": "screw",
+   "head": [
+    -66.0,
+    -46.0,
+    50.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10"
+  },
+  "deck screw 1": {
+   "kind": "screw",
+   "head": [
+    -66.0,
+    46.0,
+    50.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10"
+  },
+  "deck screw 2": {
+   "kind": "screw",
+   "head": [
+    66.0,
+    -46.0,
+    50.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10"
+  },
+  "deck screw 3": {
+   "kind": "screw",
+   "head": [
+    66.0,
+    46.0,
+    50.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "len": 10.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 10"
+  },
+  "screen": {
+   "kind": "box",
+   "min": [
+    -40.5,
+    -47.8,
+    145.0
+   ],
+   "max": [
+    44.5,
+    -46.2,
+    195.0
+   ],
+   "colour": "#2a6db0"
+  },
+  "screen glass": {
+   "kind": "box",
+   "min": [
+    -34.5,
+    -51.8,
+    145.0
+   ],
+   "max": [
+    34.5,
+    -47.8,
+    195.0
+   ],
+   "colour": "#111318"
+  },
+  "screen screw 0": {
+   "kind": "screw",
+   "head": [
+    -37.0,
+    -46.2,
+    148.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "screen screw 1": {
+   "kind": "screw",
+   "head": [
+    41.0,
+    -46.2,
+    148.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "screen screw 2": {
+   "kind": "screw",
+   "head": [
+    -37.0,
+    -46.2,
+    191.8
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "screen screw 3": {
+   "kind": "screw",
+   "head": [
+    41.0,
+    -46.2,
+    191.8
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "camera": {
+   "kind": "box",
+   "min": [
+    -12.5,
+    -46.3,
+    120.0
+   ],
+   "max": [
+    12.5,
+    -45.3,
+    144.0
+   ],
+   "colour": "#2f8a46"
+  },
+  "camera lens": {
+   "kind": "box",
+   "min": [
+    -4.25,
+    -51.6,
+    130.25
+   ],
+   "max": [
+    4.25,
+    -46.3,
+    138.75
+   ],
+   "colour": "#0c0c0e"
+  },
+  "camera screw 0": {
+   "kind": "screw",
+   "head": [
+    -10.5,
+    -45.3,
+    142.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "camera screw 1": {
+   "kind": "screw",
+   "head": [
+    -10.5,
+    -45.3,
+    129.5
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "camera screw 2": {
+   "kind": "screw",
+   "head": [
+    10.5,
+    -45.3,
+    142.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "camera screw 3": {
+   "kind": "screw",
+   "head": [
+    10.5,
+    -45.3,
+    129.5
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "len": 5.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 5"
+  },
+  "mic": {
+   "kind": "cyl",
+   "p0": [
+    -28.0,
+    -51.75,
+    134.5
+   ],
+   "p1": [
+    -28.0,
+    -50.6,
+    134.5
+   ],
+   "r": 7.0,
+   "colour": "#2d2d7a"
+  },
+  "light": {
+   "kind": "cyl",
+   "p0": [
+    28.0,
+    -50.8,
+    134.5
+   ],
+   "p1": [
+    28.0,
+    -42.8,
+    134.5
+   ],
+   "r": 2.5,
+   "colour": "#e0e8e0"
+  },
+  "head screw 0": {
+   "kind": "screw",
+   "head": [
+    -49.0,
+    -30.5,
+    128.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 6"
+  },
+  "head screw 1": {
+   "kind": "screw",
+   "head": [
+    49.0,
+    -30.5,
+    128.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 6"
+  },
+  "tilt servo": {
+   "kind": "box",
+   "min": [
+    22.5,
+    -25.0,
+    75.0
+   ],
+   "max": [
+    50.5,
+    -13.0,
+    98.0
+   ],
+   "colour": "#2f6fd8"
+  },
+  "tilt servo tabs": {
+   "kind": "box",
+   "min": [
+    30.5,
+    -25.0,
+    70.5
+   ],
+   "max": [
+    33.5,
+    -13.0,
+    102.5
+   ],
+   "colour": "#2f6fd8"
+  },
+  "tilt servo shaft": {
+   "kind": "cyl",
+   "p0": [
+    19.5,
+    -19.0,
+    92.0
+   ],
+   "p1": [
+    22.5,
+    -19.0,
+    92.0
+   ],
+   "r": 2.5,
+   "colour": "#f1f1f1"
+  },
+  "tilt tab screw 0": {
+   "kind": "screw",
+   "head": [
+    30.5,
+    -19.0,
+    72.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 6"
+  },
+  "tilt tab screw 1": {
+   "kind": "screw",
+   "head": [
+    30.5,
+    -19.0,
+    100.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "M2 \u00d7 6"
+  },
+  "tilt horn": {
+   "kind": "cyl",
+   "p0": [
+    18.0,
+    -19.0,
+    92.0
+   ],
+   "p1": [
+    19.6,
+    -19.0,
+    92.0
+   ],
+   "r": 10.0,
+   "colour": "#f1f1f1"
+  },
+  "tilt horn screw 0": {
+   "kind": "screw",
+   "head": [
+    19.6,
+    -19.0,
+    85.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "len": 4.0,
+   "d": 1.6,
+   "label": "horn screw"
+  },
+  "tilt horn screw 1": {
+   "kind": "screw",
+   "head": [
+    19.6,
+    -19.0,
+    99.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "len": 4.0,
+   "d": 1.6,
+   "label": "horn screw"
+  },
+  "tilt centre screw": {
+   "kind": "screw",
+   "head": [
+    14.0,
+    -19.0,
+    92.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 6.0,
+   "d": 2.0,
+   "label": "horn's centre screw"
+  },
+  "hinge bolt": {
+   "kind": "screw",
+   "head": [
+    -23.0,
+    -19.0,
+    92.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "len": 16.0,
+   "d": 3.0,
+   "label": "M3 \u00d7 16"
+  },
+  "pencil": {
+   "kind": "cyl",
+   "p0": [
+    -60.0,
+    -19.0,
+    92.0
+   ],
+   "p1": [
+    60.0,
+    -19.0,
+    92.0
+   ],
+   "r": 3.5,
+   "colour": "#f2c230"
+  }
+ },
+ "steps": [
+  {
+   "title": "The base: the Pi",
+   "text": "Stand the Pi on its 4 posts: USB and network sockets to the RIGHT, the pins along the BACK. One screw in each corner.",
+   "new": {
+    "Pi": [
+     0,
+     0,
+     30
+    ],
+    "Pi ports": [
+     0,
+     0,
+     30
+    ],
+    "Pi screw 0": [
+     0,
+     0,
+     55
+    ],
+    "Pi screw 1": [
+     0,
+     0,
+     55
+    ],
+    "Pi screw 2": [
+     0,
+     0,
+     55
+    ],
+    "Pi screw 3": [
+     0,
+     0,
+     55
+    ]
+   },
+   "context": [
+    "base_frame"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.95
+   ],
+   "hardware": [
+    [
+     "4\u00d7",
+     "M2.5 \u00d7 6 self-tapping"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "The servo board, the amp, the speaker",
+   "text": "Servo board on its 4 posts (its pins to the back). The amp in its tray on foam tape. The speaker faces FORWARD on its bracket, rubber washers between them.",
+   "new": {
+    "servo board": [
+     0,
+     0,
+     25
+    ],
+    "board screw 0": [
+     0,
+     0,
+     45
+    ],
+    "board screw 1": [
+     0,
+     0,
+     45
+    ],
+    "board screw 2": [
+     0,
+     0,
+     45
+    ],
+    "board screw 3": [
+     0,
+     0,
+     45
+    ],
+    "amp": [
+     0,
+     0,
+     25
+    ],
+    "speaker": [
+     0,
+     -40,
+     0
+    ],
+    "speaker bolt 0": [
+     0,
+     -62,
+     0
+    ],
+    "speaker bolt 1": [
+     0,
+     -62,
+     0
+    ]
+   },
+   "context": [
+    "base_frame",
+    "Pi",
+    "Pi ports"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.95
+   ],
+   "hardware": [
+    [
+     "4\u00d7",
+     "M2.5 \u00d7 6 self-tapping"
+    ],
+    [
+     "2\u00d7",
+     "M3 bolt + nut, long enough for your speaker"
+    ],
+    [
+     "4\u00d7",
+     "rubber washer"
+    ],
+    [
+     "",
+     "foam tape"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "Wire the power and the boards now",
+   "text": "Follow the power booklet (docs/power): the fuse, the rail, the servo board and the Pi's USB-C lead all live on this floor. Easier now than with the deck on.",
+   "new": {},
+   "context": [
+    "base_frame",
+    "Pi",
+    "Pi ports",
+    "servo board",
+    "amp",
+    "speaker"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.95
+   ],
+   "hardware": [],
+   "command": null,
+   "note": "Power booklet, steps 1 to 8",
+   "focus": null
+  },
+  {
+   "title": "The pan servo, under the deck",
+   "text": "Turn the deck over. Push the servo's case into its pocket, shaft through the round hole, and screw its tabs to the two blocks.",
+   "new": {
+    "pan servo": [
+     0,
+     0,
+     -35
+    ],
+    "pan servo tabs": [
+     0,
+     0,
+     -35
+    ],
+    "pan servo shaft": [
+     0,
+     0,
+     -35
+    ],
+    "pan tab screw 0": [
+     0,
+     0,
+     -55
+    ],
+    "pan tab screw 1": [
+     0,
+     0,
+     -55
+    ]
+   },
+   "context": [
+    "base_deck"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    -0.8
+   ],
+   "hardware": [
+    [
+     "2\u00d7",
+     "M2 \u00d7 6 self-tapping"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "The bearing, on top of the deck",
+   "text": "Bolt the bearing's bottom plate to the deck, the nuts underneath.",
+   "new": {
+    "bearing": [
+     0,
+     0,
+     25
+    ],
+    "bearing bolt 0": [
+     0,
+     0,
+     45
+    ],
+    "bearing bolt 1": [
+     0,
+     0,
+     45
+    ],
+    "bearing bolt 2": [
+     0,
+     0,
+     45
+    ],
+    "bearing bolt 3": [
+     0,
+     0,
+     45
+    ]
+   },
+   "context": [
+    "base_deck",
+    "pan servo",
+    "pan servo tabs",
+    "pan servo shaft"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.95
+   ],
+   "hardware": [
+    [
+     "4\u00d7",
+     "M3 \u00d7 10 bolt + nut"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "The horn onto the hub, the hub onto the disc",
+   "text": "Screw the round horn to the bottom of the hub with the horn's own little screws. Then the hub to the bottom of the disc: 3 screws down through the disc.",
+   "new": {
+    "horn_hub": [
+     0,
+     0,
+     -18
+    ],
+    "pan horn": [
+     0,
+     0,
+     -42
+    ],
+    "horn screw 0": [
+     0,
+     0,
+     -58
+    ],
+    "horn screw 1": [
+     0,
+     0,
+     -58
+    ],
+    "hub screw 0": [
+     0,
+     0,
+     30
+    ],
+    "hub screw 1": [
+     0,
+     0,
+     30
+    ],
+    "hub screw 2": [
+     0,
+     0,
+     30
+    ]
+   },
+   "context": [
+    "drive_disc"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    -0.55
+   ],
+   "hardware": [
+    [
+     "2\u00d7",
+     "horn screw (in the servo's bag)"
+    ],
+    [
+     "3\u00d7",
+     "M2 \u00d7 10 self-tapping"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": [
+    "horn_hub",
+    "drive_disc",
+    "pan horn"
+   ]
+  },
+  {
+   "title": "The disc onto the bearing",
+   "text": "Centre the pan servo (below). Lower the disc so the horn pushes onto the shaft with the yoke's arms straight across, side to side. Bolt the disc to the bearing's top plate, then the horn's centre screw goes in through the hole in the middle.",
+   "new": {
+    "drive_disc": [
+     0,
+     0,
+     35
+    ],
+    "horn_hub": [
+     0,
+     0,
+     35
+    ],
+    "pan horn": [
+     0,
+     0,
+     35
+    ],
+    "disc bolt 0": [
+     0,
+     0,
+     60
+    ],
+    "disc bolt 1": [
+     0,
+     0,
+     60
+    ],
+    "disc bolt 2": [
+     0,
+     0,
+     60
+    ],
+    "disc bolt 3": [
+     0,
+     0,
+     60
+    ],
+    "pan centre screw": [
+     0,
+     0,
+     70
+    ]
+   },
+   "context": [
+    "base_deck",
+    "pan servo",
+    "pan servo tabs",
+    "pan servo shaft",
+    "bearing"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.95
+   ],
+   "hardware": [
+    [
+     "4\u00d7",
+     "M3 \u00d7 10 bolt + nut"
+    ],
+    [
+     "1\u00d7",
+     "horn's centre screw"
+    ]
+   ],
+   "command": [
+    "Centre the servos first",
+    "cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.servos centre"
+   ],
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "The deck onto the base",
+   "text": "Feed the pan servo's lead down to the servo board (channel 0), and the head's leads down through the slot behind the bearing. Then screw the deck onto the 4 pillars.",
+   "new": {
+    "base_deck": [
+     0,
+     0,
+     45
+    ],
+    "pan servo": [
+     0,
+     0,
+     45
+    ],
+    "pan servo tabs": [
+     0,
+     0,
+     45
+    ],
+    "pan servo shaft": [
+     0,
+     0,
+     45
+    ],
+    "bearing": [
+     0,
+     0,
+     45
+    ],
+    "horn_hub": [
+     0,
+     0,
+     45
+    ],
+    "pan horn": [
+     0,
+     0,
+     45
+    ],
+    "drive_disc": [
+     0,
+     0,
+     45
+    ],
+    "deck screw 0": [
+     0,
+     0,
+     70
+    ],
+    "deck screw 1": [
+     0,
+     0,
+     70
+    ],
+    "deck screw 2": [
+     0,
+     0,
+     70
+    ],
+    "deck screw 3": [
+     0,
+     0,
+     70
+    ]
+   },
+   "context": [
+    "base_frame",
+    "Pi",
+    "Pi ports",
+    "servo board",
+    "amp",
+    "speaker"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.95
+   ],
+   "hardware": [
+    [
+     "4\u00d7",
+     "M3 \u00d7 10 self-tapping"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "Inside the face: screen, camera, mic, light",
+   "text": "Seen from behind, so left and right are swapped in the picture. The screen face-down on its 4 posts. Under it: the camera, lens into its hole; the mic in its ring (foam behind it); the light in its sleeve.",
+   "new": {
+    "screen": [
+     0,
+     25,
+     0
+    ],
+    "screen glass": [
+     0,
+     25,
+     0
+    ],
+    "screen screw 0": [
+     0,
+     45,
+     0
+    ],
+    "screen screw 1": [
+     0,
+     45,
+     0
+    ],
+    "screen screw 2": [
+     0,
+     45,
+     0
+    ],
+    "screen screw 3": [
+     0,
+     45,
+     0
+    ],
+    "camera": [
+     0,
+     25,
+     0
+    ],
+    "camera lens": [
+     0,
+     25,
+     0
+    ],
+    "camera screw 0": [
+     0,
+     45,
+     0
+    ],
+    "camera screw 1": [
+     0,
+     45,
+     0
+    ],
+    "camera screw 2": [
+     0,
+     45,
+     0
+    ],
+    "camera screw 3": [
+     0,
+     45,
+     0
+    ],
+    "mic": [
+     0,
+     22,
+     0
+    ],
+    "light": [
+     0,
+     22,
+     0
+    ]
+   },
+   "context": [
+    "head_front"
+   ],
+   "view": [
+    0.75,
+    1.3,
+    0.55
+   ],
+   "hardware": [
+    [
+     "8\u00d7",
+     "M2 \u00d7 5 self-tapping"
+    ],
+    [
+     "",
+     "foam tape"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "The black face plate",
+   "text": "A thin line of clear glue round the back edge of the plate, then press it on: its window, lens, mic and light holes over the face's. Leave the glue to set.",
+   "new": {
+    "face_plate": [
+     0,
+     -30,
+     0
+    ]
+   },
+   "context": [
+    "head_front"
+   ],
+   "view": [
+    -0.7,
+    -1.4,
+    0.5
+   ],
+   "hardware": [
+    [
+     "",
+     "clear glue (epoxy)"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "Join the head's halves",
+   "text": "Bring all the head's leads out through the hole underneath the back half. Slide the back half onto the front half's lip, one screw in each side.",
+   "new": {
+    "head_back": [
+     0,
+     40,
+     0
+    ],
+    "head screw 0": [
+     -22,
+     0,
+     0
+    ],
+    "head screw 1": [
+     22,
+     0,
+     0
+    ]
+   },
+   "context": [
+    "head_front",
+    "face_plate"
+   ],
+   "view": [
+    -1.3,
+    0.6,
+    0.6
+   ],
+   "hardware": [
+    [
+     "2\u00d7",
+     "M2 \u00d7 6 self-tapping"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "Find her balance",
+   "text": "Rest the finished head on a pencil through each of the 3 hinge holes in turn. Use the hole she hangs most level from.",
+   "new": {
+    "pencil": [
+     0,
+     0,
+     0
+    ],
+    "head_front": [
+     0,
+     0,
+     0
+    ],
+    "face_plate": [
+     0,
+     0,
+     0
+    ],
+    "head_back": [
+     0,
+     0,
+     0
+    ]
+   },
+   "context": [],
+   "view": [
+    -1.4,
+    -0.35,
+    0.25
+   ],
+   "hardware": [],
+   "command": null,
+   "note": "Front heavy? Use a hole nearer the face.",
+   "focus": null
+  },
+  {
+   "title": "The tilt servo, into the right arm",
+   "text": "Centre the tilt servo (below). From the inside, pass its body out through the window in the right arm, and screw its tabs to the arm.",
+   "new": {
+    "tilt servo": [
+     -30,
+     0,
+     0
+    ],
+    "tilt servo tabs": [
+     -30,
+     0,
+     0
+    ],
+    "tilt servo shaft": [
+     -30,
+     0,
+     0
+    ],
+    "tilt tab screw 0": [
+     -38,
+     0,
+     0
+    ],
+    "tilt tab screw 1": [
+     -38,
+     0,
+     0
+    ]
+   },
+   "context": [
+    "drive_disc"
+   ],
+   "view": [
+    0.9,
+    -1.25,
+    0.6
+   ],
+   "hardware": [
+    [
+     "2\u00d7",
+     "M2 \u00d7 6 self-tapping"
+    ]
+   ],
+   "command": [
+    "Centre the servos first",
+    "cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.servos centre"
+   ],
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "Hang the head",
+   "text": "Screw the second round horn to the head's right lug, at the hole you chose. Lower the head between the arms, push that horn onto the tilt servo's shaft (head looking straight ahead), centre screw in from the inside. The left side: the M3 bolt through the arm and the lug, a washer either side, lock nut just snug: the head must swing freely.",
+   "new": {
+    "head_front": [
+     0,
+     0,
+     45
+    ],
+    "face_plate": [
+     0,
+     0,
+     45
+    ],
+    "head_back": [
+     0,
+     0,
+     45
+    ],
+    "tilt horn": [
+     15,
+     0,
+     45
+    ],
+    "tilt horn screw 0": [
+     30,
+     0,
+     45
+    ],
+    "tilt horn screw 1": [
+     30,
+     0,
+     45
+    ],
+    "tilt centre screw": [
+     -12,
+     0,
+     45
+    ],
+    "hinge bolt": [
+     -30,
+     0,
+     0
+    ]
+   },
+   "context": [
+    "drive_disc",
+    "horn_hub",
+    "tilt servo",
+    "tilt servo tabs",
+    "tilt servo shaft"
+   ],
+   "view": [
+    -1.0,
+    -1.25,
+    0.7
+   ],
+   "hardware": [
+    [
+     "2\u00d7",
+     "horn screw (in the servo's bag)"
+    ],
+    [
+     "1\u00d7",
+     "horn's centre screw"
+    ],
+    [
+     "1\u00d7",
+     "M3 \u00d7 16 bolt, 2 washers, nylon lock nut"
+    ]
+   ],
+   "command": null,
+   "note": null,
+   "focus": null
+  },
+  {
+   "title": "Riley!",
+   "text": "Plug the tilt servo into the servo board (channel 1), power up, and try the slow sweep: python -m bolt_body.servos sweep pan, then sweep tilt. If one turns the wrong way, set SERVO_PAN_REVERSE=1 or SERVO_TILT_REVERSE=1 in bolt.env.",
+   "new": {
+    "base_frame": [
+     0,
+     0,
+     0
+    ],
+    "Pi": [
+     0,
+     0,
+     0
+    ],
+    "Pi ports": [
+     0,
+     0,
+     0
+    ],
+    "servo board": [
+     0,
+     0,
+     0
+    ],
+    "amp": [
+     0,
+     0,
+     0
+    ],
+    "speaker": [
+     0,
+     0,
+     0
+    ],
+    "base_deck": [
+     0,
+     0,
+     0
+    ],
+    "pan servo": [
+     0,
+     0,
+     0
+    ],
+    "pan servo tabs": [
+     0,
+     0,
+     0
+    ],
+    "pan servo shaft": [
+     0,
+     0,
+     0
+    ],
+    "bearing": [
+     0,
+     0,
+     0
+    ],
+    "horn_hub": [
+     0,
+     0,
+     0
+    ],
+    "pan horn": [
+     0,
+     0,
+     0
+    ],
+    "drive_disc": [
+     0,
+     0,
+     0
+    ],
+    "head_front": [
+     0,
+     0,
+     0
+    ],
+    "face_plate": [
+     0,
+     0,
+     0
+    ],
+    "head_back": [
+     0,
+     0,
+     0
+    ],
+    "tilt servo": [
+     0,
+     0,
+     0
+    ],
+    "tilt servo tabs": [
+     0,
+     0,
+     0
+    ],
+    "tilt servo shaft": [
+     0,
+     0,
+     0
+    ],
+    "tilt horn": [
+     0,
+     0,
+     0
+    ]
+   },
+   "context": [],
+   "view": [
+    -1.0,
+    -1.35,
+    0.6
+   ],
+   "hardware": [],
+   "command": null,
+   "note": null,
+   "focus": null
+  }
+ ]
+}

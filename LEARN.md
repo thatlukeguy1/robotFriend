@@ -682,6 +682,27 @@ the pan servo against the Pi, the hub through the bearing, the head nodding past
 that fits a 180 mm printer. That test caught two real mistakes while it was being written: a
 servo block left floating in mid-air, and a sealed bubble inside the disc.
 
+### The neck's servos
+
+`pi/bolt_body/servos.py` drives the two servos through the PCA9685 board (read its LESSONs: how a
+pulse's length is the servo's position, and why moves ease in and out). Stop Riley first
+(`sudo systemctl stop bolt-body`), then:
+
+```bash
+cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.servos centre
+```
+
+holds both servos in the middle while you fit the horns (the assembly booklet says when), and
+
+```bash
+.venv/bin/python -m bolt_body.servos sweep pan
+```
+
+moves one slowly to each end and back. Every command stays inside what the printed neck allows
+(90° each way to turn, 20° each way to nod): `docs/print/audit.py` checked exactly those. If a
+servo turns the wrong way, set `SERVO_PAN_REVERSE=1` or `SERVO_TILT_REVERSE=1` in `bolt.env`; if
+a horn sat one tooth off, nudge the middle with `SERVO_PAN_TRIM` / `SERVO_TILT_TRIM` (degrees).
+
 ## The brass frame template (old: kept for reference)
 
 The brass design below was replaced by the printed body above. Its files are still in
