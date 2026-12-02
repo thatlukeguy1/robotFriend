@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" font-family="Helvetica,Arial,sans-serif">
+<rect width="1400" height="980" fill="#fff"/>
+<text x="40" y="52" font-size="34" font-weight="bold">Riley · Raspberry Pi pin map</text>
+<text x="40" y="86" font-size="19" fill="#555">Hold the Pi with its USB sockets on your RIGHT. The header is the double row along the top edge.</text>
+<rect x="200" y="300" width="960" height="110" rx="10" fill="#1f1f1f"/>
+<text x="1170" y="250" font-size="17" fill="#888">board edge ↑</text>
+<text x="1190" y="370" font-size="17" fill="#888">USB →</text>
+<text x="190" y="335" font-size="15" fill="#888" text-anchor="end">edge row</text>
+<text x="190" y="390" font-size="15" fill="#888" text-anchor="end">inner row</text>
+<rect x="216" y="371" width="28" height="28" rx="4" fill="#d9822b" stroke="#fff" stroke-width="1.5"/>
+<text x="230" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+<text transform="translate(226,407) rotate(50)" font-size="15" fill="#d9822b">mic VDD (3.3 V)</text>
+<rect x="216" y="316" width="28" height="28" rx="4" fill="#e55" stroke="#fff" stroke-width="1.5"/>
+<text x="230" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+<rect x="263" y="371" width="28" height="28" rx="4" fill="#1f8a5b" stroke="#fff" stroke-width="1.5"/>
+<text x="277" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+<text transform="translate(273,407) rotate(50)" font-size="15" fill="#1f8a5b">servo SDA</text>
+<rect x="263" y="316" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="277" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+<text transform="translate(281,308) rotate(-50)" font-size="15" fill="#2f6fd0">screen VCC (5 V)</text>
+<rect x="310" y="371" width="28" height="28" rx="4" fill="#1f8a5b" stroke="#fff" stroke-width="1.5"/>
+<text x="324" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+<text transform="translate(320,407) rotate(50)" font-size="15" fill="#1f8a5b">servo SCL + wake button</text>
+<rect x="310" y="316" width="28" height="28" rx="4" fill="#555" stroke="#fff" stroke-width="1.5"/>
+<text x="324" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">6</text>
+<rect x="357" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="371" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">7</text>
+<rect x="357" y="316" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="371" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">8</text>
+<rect x="404" y="371" width="28" height="28" rx="4" fill="#d9822b" stroke="#fff" stroke-width="1.5"/>
+<text x="418" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">9</text>
+<text transform="translate(414,407) rotate(50)" font-size="15" fill="#d9822b">mic GND</text>
+<rect x="404" y="316" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="418" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">10</text>
+<rect x="451" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="465" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">11</text>
+<rect x="451" y="316" width="28" height="28" rx="4" fill="#d9822b" stroke="#fff" stroke-width="1.5"/>
+<text x="465" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">12</text>
+<text transform="translate(469,308) rotate(-50)" font-size="15" fill="#d9822b">mic SCK + amp BCLK</text>
+<rect x="498" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="512" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">13</text>
+<rect x="498" y="316" width="28" height="28" rx="4" fill="#8a6d1f" stroke="#fff" stroke-width="1.5"/>
+<text x="512" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">14</text>
+<text transform="translate(516,308) rotate(-50)" font-size="15" fill="#8a6d1f">wake button GND</text>
+<rect x="545" y="371" width="28" height="28" rx="4" fill="#7a4fc9" stroke="#fff" stroke-width="1.5"/>
+<text x="559" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">15</text>
+<text transform="translate(555,407) rotate(50)" font-size="15" fill="#7a4fc9">touch T_IRQ</text>
+<rect x="545" y="316" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="559" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">16</text>
+<text transform="translate(563,308) rotate(-50)" font-size="15" fill="#2f6fd0">screen LED</text>
+<rect x="592" y="371" width="28" height="28" rx="4" fill="#1f8a5b" stroke="#fff" stroke-width="1.5"/>
+<text x="606" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">17</text>
+<text transform="translate(602,407) rotate(50)" font-size="15" fill="#1f8a5b">servo VCC (3.3 V)</text>
+<rect x="592" y="316" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="606" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">18</text>
+<text transform="translate(610,308) rotate(-50)" font-size="15" fill="#2f6fd0">screen DC</text>
+<rect x="639" y="371" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="653" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">19</text>
+<text transform="translate(649,407) rotate(50)" font-size="15" fill="#2f6fd0">screen SDI + touch T_DIN</text>
+<rect x="639" y="316" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="653" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">20</text>
+<text transform="translate(657,308) rotate(-50)" font-size="15" fill="#2f6fd0">screen GND</text>
+<rect x="686" y="371" width="28" height="28" rx="4" fill="#7a4fc9" stroke="#fff" stroke-width="1.5"/>
+<text x="700" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">21</text>
+<text transform="translate(696,407) rotate(50)" font-size="15" fill="#7a4fc9">touch T_DO</text>
+<rect x="686" y="316" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="700" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">22</text>
+<text transform="translate(704,308) rotate(-50)" font-size="15" fill="#2f6fd0">screen RESET</text>
+<rect x="733" y="371" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="747" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">23</text>
+<text transform="translate(743,407) rotate(50)" font-size="15" fill="#2f6fd0">screen SCK + touch T_CLK</text>
+<rect x="733" y="316" width="28" height="28" rx="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/>
+<text x="747" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">24</text>
+<text transform="translate(751,308) rotate(-50)" font-size="15" fill="#2f6fd0">screen CS</text>
+<rect x="780" y="371" width="28" height="28" rx="4" fill="#1f8a5b" stroke="#fff" stroke-width="1.5"/>
+<text x="794" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">25</text>
+<text transform="translate(790,407) rotate(50)" font-size="15" fill="#1f8a5b">servo GND</text>
+<rect x="780" y="316" width="28" height="28" rx="4" fill="#7a4fc9" stroke="#fff" stroke-width="1.5"/>
+<text x="794" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">26</text>
+<text transform="translate(798,308) rotate(-50)" font-size="15" fill="#7a4fc9">touch T_CS</text>
+<rect x="827" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="841" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">27</text>
+<rect x="827" y="316" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="841" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">28</text>
+<rect x="874" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="888" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">29</text>
+<rect x="874" y="316" width="28" height="28" rx="4" fill="#555" stroke="#fff" stroke-width="1.5"/>
+<text x="888" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">30</text>
+<rect x="921" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="935" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">31</text>
+<rect x="921" y="316" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="935" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">32</text>
+<rect x="968" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="982" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">33</text>
+<rect x="968" y="316" width="28" height="28" rx="4" fill="#d9822b" stroke="#fff" stroke-width="1.5"/>
+<text x="982" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">34</text>
+<text transform="translate(986,308) rotate(-50)" font-size="15" fill="#d9822b">mic L/R</text>
+<rect x="1015" y="371" width="28" height="28" rx="4" fill="#d9822b" stroke="#fff" stroke-width="1.5"/>
+<text x="1029" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">35</text>
+<text transform="translate(1025,407) rotate(50)" font-size="15" fill="#d9822b">mic WS + amp LRC</text>
+<rect x="1015" y="316" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="1029" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">36</text>
+<rect x="1062" y="371" width="28" height="28" rx="4" fill="#d6b44a" stroke="#fff" stroke-width="1.5"/>
+<text x="1076" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">37</text>
+<rect x="1062" y="316" width="28" height="28" rx="4" fill="#d9822b" stroke="#fff" stroke-width="1.5"/>
+<text x="1076" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">38</text>
+<text transform="translate(1080,308) rotate(-50)" font-size="15" fill="#d9822b">mic SD</text>
+<rect x="1109" y="371" width="28" height="28" rx="4" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="1123" y="391" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">39</text>
+<text transform="translate(1119,407) rotate(50)" font-size="15" fill="#c0392b">amp GAIN</text>
+<rect x="1109" y="316" width="28" height="28" rx="4" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="1123" y="336" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">40</text>
+<text transform="translate(1127,308) rotate(-50)" font-size="15" fill="#c0392b">amp DIN</text>
+<rect x="40" y="743" width="22" height="22" rx="4" fill="#d33"/>
+<text x="74" y="760" font-size="18">Pins 2 and 4 = 5 V, 1 and 17 = 3.3 V. The amp's VIN and GND go on the POWER RAIL, not the Pi.</text>
+<rect x="40" y="779" width="22" height="22" rx="4" fill="#222"/>
+<text x="74" y="796" font-size="18">Dark grey = a ground pin. Free ones left: 6 and 30. Any ground works for any GND wire.</text>
+<rect x="40" y="815" width="22" height="22" rx="4" fill="#d6b44a"/>
+<text x="74" y="832" font-size="18">Gold = free. Shared pins (12, 19, 23, 35, 5) take two wires: use a Y-splice or breadboard.</text>
+<rect x="40" y="851" width="22" height="22" rx="4" fill="#1f8a5b"/>
+<text x="74" y="868" font-size="18">Servo board: SDA 3, SCL 5, VCC 17, GND 25. Its V+ header pin: leave EMPTY (power comes from the rail).</text>
+<rect x="40" y="887" width="22" height="22" rx="4" fill="#d9822b"/>
+<text x="74" y="904" font-size="18">Mic L/R on 34 (a ground), NEVER on pin 5. Pi power: USB-C lead from the rail.</text>
+<rect x="40" y="690" width="22" height="22" rx="4" fill="#2f6fd0"/><text x="70" y="707" font-size="18">screen</text>
+<rect x="240" y="690" width="22" height="22" rx="4" fill="#7a4fc9"/><text x="270" y="707" font-size="18">touch</text>
+<rect x="440" y="690" width="22" height="22" rx="4" fill="#d9822b"/><text x="470" y="707" font-size="18">mic</text>
+<rect x="640" y="690" width="22" height="22" rx="4" fill="#c0392b"/><text x="670" y="707" font-size="18">amp</text>
+<rect x="840" y="690" width="22" height="22" rx="4" fill="#1f8a5b"/><text x="870" y="707" font-size="18">servo board</text>
+<rect x="1040" y="690" width="22" height="22" rx="4" fill="#8a6d1f"/><text x="1070" y="707" font-size="18">button</text>
+</svg>
