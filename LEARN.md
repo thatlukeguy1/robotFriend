@@ -882,6 +882,23 @@ vcgencmd get_throttled
 means the voltage dipped at some point: check the wiring, the capacitor and the supply.
 (Once the MQTT sensors are set up, Home Assistant shows this too, as **Power problem**.)
 
+### Finding a bad connection: measure along the way
+
+When the Pi's red light flashes or `get_throttled` isn't `0x0`, the supply is rarely the problem:
+a connection somewhere is losing volts. With everything running, keep the meter's black probe on
+the GND lever connector and touch the red probe on each point in turn: the barrel adapter's +
+screw, the + lever connector, each board's VIN, then the Pi's pin 2. **The reading drops at the bad
+joint.** Riley's first run on the rail had two:
+
+* the amp read 4.4 to 4.7 V against the rail's 5.2 (and made no sound): its jumper-wire ends weren't
+  gripped by the lever connectors. Bare, stripped, twisted wire fixed it.
+* the Pi's pin 2 read 4.7 V against the rail's 5.1: the USB-C lead's screw terminals were loose.
+  Reseated, it read 5.1.
+
+Lever connectors grip bare stranded wire, not jumper ends; screw terminals need bare copper, no
+insulation under the screw. And never move the amp back to the Pi's pin 2: its loud words pulled
+the Pi's power down every time she spoke.
+
 ### The code helps too (coming with the servo code)
 
 - **Big moves use one servo at a time**, easing in and out, so the current never spikes
