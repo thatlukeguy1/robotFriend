@@ -1037,7 +1037,7 @@ the perfect first job: small, cheap if it goes wrong, and you'll hear if it work
 
 | Amp pin | Pi pin | What it carries |
 |---|---|---|
-| VIN | pin 2 (5V) | power (fine for testing; the finished robot uses the power rail) |
+| VIN | the power rail's + (pin 2 only for a first test) | power. On the Pi's pin 2 its loud words pulled the Pi's power down: move it to the rail as soon as the rail exists |
 | GND | pin 6 (GND) | ground |
 | BCLK | pin 12 (GPIO 18) | the "beat": one tick per bit of sound |
 | LRC | pin 35 (GPIO 19) | says "left" or "right" sample |
@@ -1089,7 +1089,7 @@ to the same "beat", one talks and one listens.
 |---|---|---|
 | VDD | pin 1 (**3.3V**) | **NOT 5V.** 5V can kill the mic instantly |
 | GND | pin 9 (GND) | |
-| L/R | pin 9 too (GND) | GND = "I'm the left channel" |
+| L/R | a ground pin: 9 too, or 34 | GND = "I'm the left channel". **Never pin 5**: that's the servo board's clock wire, and it would flicker the mic between channels |
 | SCK | pin 12 (GPIO 18) | shared with the amp's BCLK |
 | WS | pin 35 (GPIO 19) | shared with the amp's LRC |
 | SD | pin 38 (GPIO 20) | the mic's sound, going IN to the Pi |

@@ -625,7 +625,7 @@ def step7():
     b += plug_icon(270, 50, False) + text(270, 66, "Pi OFF", 2.8, "middle", "bold", BAD)
     # the header, big: pins 1 to 26 (USB sockets off to the right)
     X, Y, P = 52, 62, 8.0
-    used = {1: "mic", 2: "amp", 4: "screen", 6: "amp", 9: "mic", 12: "sound", 14: "button", 15: "touch", 16: "screen",
+    used = {1: "mic", 4: "screen", 9: "mic", 12: "sound", 14: "button", 15: "touch", 16: "screen",
             18: "screen", 19: "screen", 20: "screen", 21: "touch", 22: "screen", 23: "screen", 24: "screen", 26: "touch"}
     wanted = {3: ("SDA", "#2f6fd0"), 5: ("SCL", "#e3c21a"), 17: ("VCC", "#e07b00"), 25: ("GND", INK)}
     b += rect(X - 6, Y - 6, 13 * P + 4, 20, "#222", 1.2)
@@ -663,8 +663,9 @@ def step7():
         y = ky + i * 9
         b += rect(kx, y - 3.2, 8, 4.2, col, 0.6, 0.3)
         b += text(kx + 11, y, f"{lab} → {p}", 3.4, "start", "bold") + text(kx + 38, y, why, 2.8, "start", "normal", DARK)
-    b += text(kx, ky + 40, "Grey pins are already in use: leave them alone.", 2.8, "start", "normal", DARK)
-    b += text(kx, ky + 47, "Header V+ is tied to the servo power. Joining it to the Pi\nis \"power through another part\", the one thing the rail exists to stop.", 2.8, "start", "normal", BAD)
+    b += text(kx, ky + 40, "Grey pins are already in use: leave them alone. Pin 5 is SCL and the wake button ONLY:", 2.8, "start", "normal", DARK)
+    b += text(kx, ky + 44.5, "if the mic's L/R wire is there, move it to a ground pin (34). The amp's power goes on the rail.", 2.8, "start", "normal", DARK)
+    b += text(kx, ky + 51, "Header V+ is tied to the servo power. Joining it to the Pi\nis \"power through another part\", the one thing the rail exists to stop.", 2.8, "start", "normal", BAD)
     page("The servo board's brain", b, 7)
 
 
