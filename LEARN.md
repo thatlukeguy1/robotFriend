@@ -899,6 +899,15 @@ Lever connectors grip bare stranded wire, not jumper ends; screw terminals need 
 insulation under the screw. And never move the amp back to the Pi's pin 2: its loud words pulled
 the Pi's power down every time she spoke.
 
+### The Pi gets its own branch
+
+Sharing the rail's lever connectors with the servos let every servo surge drag the Pi's voltage
+down (the head following you set it off). The fix that worked, keeping one plug: the Pi's USB-C
+lead has its **own short pair of thick wires** back to the supply, so only the supply itself is
+shared. Take the Pi's + from the **output side of the fuse** (not straight from the barrel adapter),
+so a short in the Pi's lead still blows the fuse. The servo board and the amp stay on the lever
+connectors.
+
 ### An alert when the power dips
 
 `pi/bolt_body/power.py` checks the power once a second (read its LESSON on catching short dips).
