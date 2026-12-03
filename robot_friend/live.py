@@ -65,6 +65,15 @@ def check(command):
         except (TypeError, ValueError):
             raise CommandError("Pan and tilt must be numbers.")
         return {"kind": "head", "pan": max(-90.0, min(90.0, pan)), "tilt": max(-20.0, min(20.0, tilt))}
+    if kind == "camera":
+        try:
+            zoom, brightness = float(command.get("zoom", 1)), int(command.get("brightness", 0))
+        except (TypeError, ValueError):
+            raise CommandError("Zoom and brightness must be numbers.")
+        focus = command.get("focus", "auto")
+        if focus not in ("auto", "near", "far"):
+            raise CommandError("Focus is auto, near or far.")
+        return {"kind": "camera", "zoom": max(1.0, min(3.0, zoom)), "brightness": max(-5, min(5, brightness)), "focus": focus}
     if kind in ("centre", "follow"):
         return {"kind": kind}
     raise CommandError("She doesn't know that command.")
@@ -119,7 +128,7 @@ class LiveDesk:
     def push(self, command):
         tidy = check(command)
         with self._lock:
-            if tidy["kind"] == "head":          # dragging a slider: only the newest position matters
-                self._commands = deque((c for c in self._commands if c["kind"] != "head"), maxlen=self._commands.maxlen)
+            if tidy["kind"] in ("head", "camera"):   # dragging a slider: only the newest one matters
+                self._commands = deque((c for c in self._commands if c["kind"] != tidy["kind"]), maxlen=self._commands.maxlen)
             self._commands.append(tidy)
         return tidy

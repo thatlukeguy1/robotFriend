@@ -56,3 +56,10 @@ def test_the_sound_meter_only_flows_while_someone_watches():
     assert s["levels"] == [[500, "voice"], [80, "sound"]] and s["state"] == "awake"   # bad kinds dropped, rest kept
     t[0] += 10
     assert desk.report({"levels": []}) is False                   # tab closed a while ago
+
+
+def test_camera_commands_are_checked():
+    assert check({"kind": "camera", "zoom": 9, "brightness": -9, "focus": "near"}) == \
+        {"kind": "camera", "zoom": 3.0, "brightness": -5, "focus": "near"}
+    with pytest.raises(CommandError):
+        check({"kind": "camera", "focus": "macro"})

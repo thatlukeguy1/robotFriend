@@ -173,11 +173,45 @@
     if (watching) watch();
   });
 
+  // ------------------------------------------------------------ camera: zoom, light, focus
+  // LESSON: two jobs in one move. A "camera" command changes her camera straight away, so you see it
+  // in the view, AND the Body tab's settings are saved, so it stays like that after a restart.
+  let camTimer = null;
+  const camValues = () => ({ camera_zoom: Number($("live-zoom").value), camera_brightness: Number($("live-bright").value),
+                             camera_focus: $("live-focus").value });
+  function showCam() {
+    $("live-zoom-out").textContent = `${Number($("live-zoom").value)}×`;
+    const b = Number($("live-bright").value);
+    $("live-bright-out").textContent = b === 0 ? "auto" : (b > 0 ? `+${b}` : `${b}`);
+  }
+  function camChanged() {
+    showCam();
+    clearTimeout(camTimer);
+    camTimer = setTimeout(async () => {
+      const v = camValues();
+      command({ kind: "camera", zoom: v.camera_zoom, brightness: v.camera_brightness, focus: v.camera_focus }, true);
+      try {                                            // and keep it: the Body tab's settings, saved
+        const now = (await (await fetch("/body-settings", { cache: "no-store" })).json()).current;
+        const r = await fetch("/body-settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...now, ...v }) });
+        note(r.ok ? "Camera changed, and saved." : "Changed, but couldn't save it.", !r.ok);
+      } catch (e) { note("Changed, but couldn't save it.", true); }
+    }, 350);
+  }
+  for (const id of ["live-zoom", "live-bright"]) $(id).addEventListener("input", camChanged);
+  $("live-focus").addEventListener("change", camChanged);
+  async function loadCam() {
+    try {
+      const s = (await (await fetch("/body-settings", { cache: "no-store" })).json()).current;
+      $("live-zoom").value = s.camera_zoom ?? 1; $("live-bright").value = s.camera_brightness ?? 0; $("live-focus").value = s.camera_focus || "auto";
+      showCam();
+    } catch (e) { /* keep the defaults showing */ }
+  }
+
   // ------------------------------------------------------------ only busy while the tab is open
   document.addEventListener("studio:tab", (e) => {
     active = e.detail === "live";
     clearTimeout(statusTimer);
-    if (active) { buildFaces().catch(() => {}); pollStatus(); if (watching) watch(); }
+    if (active) { buildFaces().catch(() => {}); loadCam(); pollStatus(); if (watching) watch(); }
     else round++;                                   // stops the camera loop
   });
   // the tab may already be showing (the page opened on #live) before this file loaded

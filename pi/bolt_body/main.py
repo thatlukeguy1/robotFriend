@@ -332,6 +332,10 @@ class Body:
             self.head.hold(0, 0, seconds=5)
         elif kind == "follow":
             self.follow_until = time.monotonic() + 30
+        elif kind == "camera" and self.camera and hasattr(self.camera, "set_view"):
+            view = (c["zoom"], c["brightness"], c["focus"])     # straight away (the Studio saves it too)
+            self.camera.set_view(*view)
+            self.camera_view = view
 
     def watch_studio(self, every=0.5, status_every=3.0):
         """Runs in a background thread: tells the brain how she is, and does what the Studio asks."""
