@@ -90,6 +90,7 @@ class HeadMover:
         # Studio's Movement tab: each kind of movement on or off
         self.switches = {k: True for k in ("sleep", "listen", "think", "talk", "moods", "gestures", "lookaround")}
         self.motion = None                               # (name, started) of a shake or nod in progress
+        self.manual = None                               # (pan, tilt, until) from the Studio's sliders
         self.rest_until = 0.0                            # after a power dip: hold still until then (power.py)
         self.person = None                               # (pan towards them, when last seen)
         self._stop = threading.Event()
@@ -100,6 +101,10 @@ class HeadMover:
         allowed = self.switches["lookaround"] if name == "lookaround" else self.switches["gestures"]
         if (name in MOTIONS or name in KEYFRAMES) and allowed:
             self.motion = (name, self.clock())
+
+    def hold(self, pan, tilt, seconds=20.0):
+        """Point her head here (the Studio's sliders), then go back to her moods after a while."""
+        self.manual = (float(pan), float(tilt), self.clock() + seconds)
 
     def look_at(self, pan):
         """The camera found someone at this pan angle (degrees, the same as the neck's): face them.
@@ -130,6 +135,9 @@ class HeadMover:
         return self.eye_history[0][1]
 
     def target(self, t):
+        if self.manual and t < self.manual[2]:            # the Studio's sliders win, for a while
+            return {"pan": self.manual[0], "tilt": self.manual[1]}
+        self.manual = None
         mood = self.current_mood()
         if mood != self.mood:
             self.mood, self.mood_since = mood, t

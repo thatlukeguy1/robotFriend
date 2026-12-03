@@ -564,3 +564,21 @@ def test_the_bearing_to_a_face():
     left = [0, 100, 20, 20]                                       # near the picture's left edge
     assert bearing(left, 320, 0) > 25                             # her left is + : turn that way
     assert bearing(left, 320, 0, flip=True) < -25                 # a mirrored camera: the other way
+
+
+def test_the_studio_can_make_her_say_something_and_point_her_head():
+    from types import SimpleNamespace as Obj
+    brain, speaker = PretendBrain(), PretendSpeaker()
+    body = Body(brain, PretendMic([QUIET] * 3), speaker, PretendWake())
+    held = []
+    body.head = Obj(enabled=True, angle={"pan": 0.0, "tilt": 0.0}, hold=lambda p, t, seconds=20: held.append((p, t)),
+                    gesture=lambda g: held.append(g))
+    body.do_command({"kind": "say", "text": "Hello from the Studio", "gesture": "nod"})
+    assert speaker.played and "nod" in held
+    body.do_command({"kind": "head", "pan": 30, "tilt": -5})
+    body.do_command({"kind": "centre"})
+    assert (30, -5) in held and (0, 0) in held
+    body.talking = True                                          # mid-conversation: the Studio waits
+    played = len(speaker.played)
+    body.do_command({"kind": "say", "text": "Not now"})
+    assert len(speaker.played) == played

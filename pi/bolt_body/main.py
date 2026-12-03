@@ -99,6 +99,7 @@ class Body:
         self.follow = os.environ.get("HEAD_FOLLOW", "on").lower() not in ("off", "0", "no")
         self.camera_hfov = float(os.environ.get("CAMERA_HFOV", "66"))   # Camera Module 3: 66; the Wide: 102
         self.follow_flip = os.environ.get("HEAD_FOLLOW_REVERSE", "0") in ("1", "yes", "true")
+        self.follow_until = 0.0            # the Studio's "Follow my face": follow even when not talking, until then
         from .echo import EchoCanceller
         self.echo = EchoCanceller()        # takes her own voice out of the mic while she talks (echo.py)
         self.echo_on = True                # Studio: echo cancelling
@@ -258,9 +259,10 @@ class Body:
         head, so a face at the picture's edge means "turn this much MORE": its angle is where the
         head is now, plus how far off-centre the face is. Pictures never leave the Pi."""
         head = self.head
-        if not (head and self.follow and self.talking and self.camera):
+        asked = time.monotonic() < self.follow_until      # the Studio's "Follow my face" button
+        if not (head and self.camera and (asked or self.follow)):
             return
-        if getattr(self.face, "state", "") not in ("listening", "thinking"):
+        if not asked and not (self.talking and getattr(self.face, "state", "") in ("listening", "thinking")):
             return
         if self.faces is None:                          # nobody taught yet: still find faces
             self.faces = False
@@ -275,6 +277,73 @@ class Body:
         if boxes:
             biggest = max(boxes, key=lambda b: b[2] * b[3])
             head.look_at(bearing(biggest, 320, pan_now, self.camera_hfov, self.follow_flip))
+
+    # ---------------------------------------------- the Studio's LIVE tab (see robot_friend/live.py)
+
+    def live_status(self, readings):
+        """A short note of how she is, for the live tab."""
+        r = readings.now()
+        head = self.head
+        status = {"state": self.status(), "mood": getattr(self.face, "state", ""), "camera": bool(self.camera),
+                  "head": "off" if not head or not head.enabled else "on"}
+        for k in ("wifi", "temperature", "power", "power_dips", "cpu"):
+            if r.get(k) is not None:
+                status[k] = r[k]
+        if head:
+            status["pan"], status["tilt"] = round(head.angle["pan"], 1), round(head.angle["tilt"], 1)
+        return status
+
+    def do_command(self, c):
+        """One thing the Studio asked for (already checked by the brain)."""
+        kind = c.get("kind")
+        print(f"   (studio: {kind} {c.get('name') or c.get('text') or ''})", flush=True)
+        if kind == "face":
+            if self.talking:
+                return
+            before = getattr(self.face, "state", "idle")
+            self.face.set_state(c["name"])
+            def back(name=c["name"], prev=before):
+                if getattr(self.face, "state", None) == name:
+                    self.face.set_state(prev if prev not in ("listening", "thinking", "speaking") else "idle")
+            threading.Timer(c.get("seconds", 5), back).start()
+        elif kind == "say":
+            if self.talking:
+                return                                   # never talk over a conversation
+            audio = self.brain.speak(c["text"])
+            if not audio:
+                return
+            self.mood("speaking", f"(saying, from the Studio) {c['text']}")
+            if c.get("mood") and c["mood"] != "speaking":
+                self.face.set_state(c["mood"])
+            if c.get("gesture") and self.head:
+                self.head.gesture(c["gesture"])
+            if not self.play(audio):
+                return
+            self.after_speaking()
+            self.face.set_state("idle")
+        elif kind == "head" and self.head:
+            self.head.hold(c["pan"], c["tilt"])
+        elif kind == "centre" and self.head:
+            self.head.hold(0, 0, seconds=5)
+        elif kind == "follow":
+            self.follow_until = time.monotonic() + 30
+
+    def watch_studio(self, every=0.5, status_every=3.0):
+        """Runs in a background thread: tells the brain how she is, and does what the Studio asks."""
+        from .ha_sensors import Readings
+        readings = Readings(self.status)
+        last_status = 0.0
+        while True:
+            try:
+                if time.monotonic() - last_status > status_every:
+                    last_status = time.monotonic()
+                    self.brain.post_status(self.live_status(readings))
+                for c in self.brain.commands():
+                    self.do_command(c)
+            except Exception as e:                       # the Studio must never stop her listening
+                print(f"   ! studio: {e}", flush=True)
+                time.sleep(5)
+            time.sleep(every)
 
     def load_acks(self, phrases, sleepy=False):
         """Ask the brain to say each reply once, and keep the audio ready for later."""
@@ -716,7 +785,8 @@ def main():
         print(f"   ({body.load_acks(phrases)} wake-word replies ready)", flush=True)
         print(f"   ({body.load_acks(sleepy, sleepy=True)} sleepy replies ready)", flush=True)
     threading.Thread(target=record_replies, daemon=True).start()
-    threading.Thread(target=body.watch_settings, daemon=True).start()   # the Studio's Body tab
+    threading.Thread(target=body.watch_settings, daemon=True).start()
+    threading.Thread(target=body.watch_studio, daemon=True).start()     # the Studio's live tab   # the Studio's Body tab
     from .ha_sensors import start as start_sensors
     sensors = start_sensors(body.status)
     from .power import start as watch_power

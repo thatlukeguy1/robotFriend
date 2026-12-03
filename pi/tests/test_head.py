@@ -234,3 +234,12 @@ def test_after_a_power_dip_the_head_holds_still():
     assert abs(mover.angle["pan"]) < 0.5                         # resting: no move to "thinking"
     run(mover, clock, 5)
     assert mover.angle["pan"] > 5                                # rest over: moving again
+
+
+def test_the_studio_sliders_win_for_a_while():
+    mover, neck, face, clock = setup(state="thinking")
+    mover.hold(-30, 10, seconds=4)
+    run(mover, clock, 3)
+    assert abs(mover.angle["pan"] + 30) < 2 and abs(mover.angle["tilt"] - 10) < 2
+    run(mover, clock, 4)
+    assert mover.angle["pan"] > 5                                # back to her thinking pose

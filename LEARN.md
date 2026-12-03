@@ -941,6 +941,21 @@ actions:
   drawing current while Bolt sits still.
 - **Bolt checks for power warnings** and writes them in its log.
 
+## The Studio's Live tab
+
+The Studio opens on **Live**: a strip of how she is right now (online, awake or dozing, mood, Wi-Fi,
+CPU temperature, power and dips, where her head points), her camera's view with boxes (only while
+you press Start watching, and her screen shows 📷 meanwhile), a tile for each face to show it for
+5 seconds, **Say it** (she speaks your words) and **Ask her** (her brain answers, and she says it out
+loud with the right face and gesture), and sliders to point her head (back to her moods after 20 s),
+with Centre and Follow my face.
+
+**LESSON: the brain sits in the middle** (read `robot_friend/live.py`). Your browser only talks to the
+brain, and the brain never calls the Pi. Every 3 s the Pi hands in a status note; twice a second it
+collects any commands the page left. Every command is checked by the brain before it's queued (only
+known kinds, faces by name, at most 300 characters to say, angles inside the neck's limits), and the Pi
+won't talk over a conversation that's already going.
+
 ## Body language: moving with her moods (the servo plan)
 
 Riley's two servos aren't only for looking around: moving when she *feels* something is

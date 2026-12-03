@@ -77,6 +77,7 @@ from robot_friend.brain import Brain
 from robot_friend.expressions import DesignError, DesignStore
 from robot_friend.home_assistant import HomeAssistant
 from robot_friend.camera import PhotoDesk
+from robot_friend.live import CommandError, LiveDesk
 from robot_friend.memory import MemoryStore
 from robot_friend.body_settings import BodySettingsStore, SettingsError, describe as describe_body_settings, in_quiet_hours
 from robot_friend.personality import (DEFAULT_CHARACTER, FACES, LIMITS, PRESETS, ROBOT_NAME, RULES,
@@ -652,6 +653,51 @@ def create_app(brain, notifications, ears=None, mouth=None, designs=None, securi
         with brain_lock:
             brain.reset()
         return jsonify(status="fresh conversation started")
+
+    # ------------------------------------------------------------ THE STUDIO'S LIVE TAB (see robot_friend/live.py)
+    live = LiveDesk()
+
+    @app.post("/body/status")
+    def body_status():
+        """The Pi hands in how she is, every few seconds."""
+        live.report(request.get_json(silent=True) or {})
+        return jsonify(status="thanks")
+
+    @app.get("/body/commands")
+    def body_commands():
+        """The Pi picks up what the Studio asked for (twice a second)."""
+        return jsonify(commands=live.take()), 200, {"Cache-Control": "no-store"}
+
+    @app.get("/live/status")
+    def live_status():
+        return jsonify(live.status()), 200, {"Cache-Control": "no-store"}
+
+    @app.post("/live/command")
+    def live_command():
+        try:
+            return jsonify(queued=live.push(request.get_json(silent=True)))
+        except CommandError as e:
+            return jsonify(error=str(e)), 400
+
+    @app.post("/live/ask")
+    def live_ask():
+        """Ask her something from the Studio: her brain answers, and the Pi says it out loud, with
+        her face and any head gesture from the reply's stage directions."""
+        text = str((request.get_json(silent=True) or {}).get("text", "")).strip()[:500]
+        if not text:
+            return jsonify(error="Type a question."), 400
+        reply, error = think(text)
+        if error:
+            return jsonify(error=error), 502
+        words, cues = split_cues(reply)
+        mood = next((c[1] for c in cues if c[0] == "mood"), brain.usual_face())
+        gesture = next((c[1] for c in cues if c[0] == "gesture"), None)
+        if words:
+            try:
+                live.push({"kind": "say", "text": words[:300], "mood": mood, "gesture": gesture})
+            except CommandError:
+                pass
+        return jsonify(reply=words, mood=mood)
 
     @app.get("/notifications")
     def get_notifications():

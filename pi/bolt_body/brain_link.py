@@ -161,6 +161,21 @@ class BrainLink:
         except (requests.RequestException, ValueError, KeyError, AttributeError):
             return None
 
+    def post_status(self, status):
+        """How she is, for the Studio's live tab (see robot_friend/live.py)."""
+        try:
+            return self.http.post(f"{self.url}/body/status", json=status, timeout=5, verify=self.verify).ok
+        except requests.RequestException:
+            return False
+
+    def commands(self):
+        """What the Studio's live tab asked for since we last looked ([] if nothing, or no answer)."""
+        try:
+            r = self.http.get(f"{self.url}/body/commands", timeout=5, verify=self.verify)
+            return r.json().get("commands", []) if r.ok else []
+        except (requests.RequestException, ValueError, AttributeError):
+            return []
+
     def presence(self, name):
         """Tell the brain the camera recognised someone at the desk (only their name)."""
         try:
