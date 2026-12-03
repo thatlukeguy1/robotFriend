@@ -192,3 +192,14 @@ def test_asleep_she_doesnt_follow():
     mover.look_at(30)
     run(mover, clock, 2)
     assert abs(mover.angle["pan"]) < 1
+
+
+def test_with_idle_movement_off_she_stays_still_until_spoken_to():
+    mover, neck, face, clock = setup()
+    mover.idle_moves = False
+    face.glance = {"x": 1.0}
+    run(mover, clock, 2)
+    assert abs(mover.angle["pan"]) < 0.5                         # eyes glance, head stays put
+    face.state = "listening"
+    run(mover, clock, 2)
+    assert mover.angle["pan"] > 5                                # talking to her: moving again

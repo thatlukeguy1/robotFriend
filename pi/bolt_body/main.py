@@ -318,6 +318,10 @@ class Body:
         self.camera_wakes = s.get("camera_wakes", "on") == "on"
         self.recognise = s.get("recognise_faces", "on") == "on"
         self.echo_on = s.get("echo_cancel", "on") == "on"
+        self.follow = s.get("head_follow", "on") == "on"
+        if self.head:                                          # the moving head (head.py)
+            self.head.enabled = s.get("head_moves", "on") == "on"
+            self.head.idle_moves = s.get("head_idle", "on") == "on"
         self.motion.sensitivity = s.get("motion_sensitivity", 5)
         self.face.hat_mode = s.get("christmas_hat", "off")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:

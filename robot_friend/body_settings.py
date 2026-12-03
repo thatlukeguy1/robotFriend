@@ -49,6 +49,11 @@ CHOICES = {
                     {"on": "On", "off": "Off"}, "on"),
     "camera_wakes": ("Camera: turn her screen on when she sees someone (checked on the Pi; no pictures leave it)",
                      {"on": "On", "off": "Off"}, "on"),
+    "head_moves": ("Head movement: her neck moves with her moods", {"on": "On", "off": "Off (head stays still, facing forward)"}, "on"),
+    "head_idle": ("Head movement while idle: glancing about when nobody's talking to her",
+                  {"on": "On", "off": "Off (still until you talk to her)"}, "on"),
+    "head_follow": ("Turn to face you while she listens (camera on the Pi; no pictures leave it)",
+                    {"on": "On", "off": "Off"}, "on"),
 }
 OLD_VALUES = {True: "on", False: "off"}   # it used to be a tick box: saved settings from then still work
 REPLIES = ("replies", "What she says when she hears her name (one per line; empty = a soft chime)",
@@ -67,6 +72,7 @@ GROUPS = [
     ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds"]),
     ("Touch screen", ["touch_min_ms", "touch_hold_seconds"]),
     ("Camera", ["camera_wakes", "motion_sensitivity"]),
+    ("Head movement", ["head_moves", "head_idle", "head_follow"]),
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
     ("Quiet hours", ["quiet_hours", "quiet_from", "quiet_until"]),
     ("Extras", ["christmas_hat"]),
@@ -88,6 +94,12 @@ NAMES = {
                                        "accidental taps."),
     "touch_hold_seconds": ("Hold to turn off", "Seconds to hold the screen to turn her off."),
     "camera_wakes": ("Screen on when she sees you", "Turns the screen on; she stays asleep until you talk or tap. Checked on the Pi: no pictures leave it."),
+    "head_moves": ("Head movement", "Her head nods, turns and bobs with her moods. Off = it stays facing forward "
+                   "(handy if the power dips: the Pi's log or Home Assistant shows them)."),
+    "head_idle": ("While idle", "When nobody's talking to her, her head follows her eyes' glances. Off = it stays "
+                  "still (and the pan servo rests) until you talk to her. Dozing still droops her head."),
+    "head_follow": ("Turn to face you", "While she's listening or thinking, she turns towards the nearest face. Only "
+                    "where faces are is worked out, on the Pi; no pictures leave it."),
     "motion_sensitivity": ("Movement sensitivity", "How small a movement turns her screen on. Higher = notices smaller ones."),
     "christmas_hat": ("Christmas hat and snow 🎅", "On her screen and the chat page. Automatic = 25 November to 6 January."),
     "greetings": ("Greetings", "Welcome people home (from their phones, via Home Assistant) and say hello when "
