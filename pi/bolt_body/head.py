@@ -62,6 +62,10 @@ MOTIONS = {"shake": ("pan", 12.0, 2, 1.3), "nod": ("tilt", 6.0, 2, 1.0)}
 KEYFRAMES = {
     # a reminder or message: "excuse me!" A lift, a look one way then the other, then back to you
     "lookaround": [(0.0, 0, 0), (0.4, 0, 7), (1.1, -20, 7), (1.9, 20, 7), (2.6, 0, 4), (3.0, 0, 0)],
+    # the Studio's Dance button: a sway to each side on the beat, bobbing, then a big finish
+    "dance": [(0.0, 0, 0), (0.4, 18, 6), (0.8, 18, -2), (1.2, -18, 6), (1.6, -18, -2), (2.0, 18, 6), (2.4, 18, -2),
+              (2.8, -18, 6), (3.2, -18, -2), (3.6, 0, 8), (3.9, 0, -4), (4.2, 0, 8), (4.5, 0, -4),
+              (5.1, 30, 4), (5.9, -30, 4), (6.6, 0, 10), (7.2, 0, 0)],
 }
 FOLLOW_EYES = 0.4        # how much of an eye glance the head follows...
 FOLLOW_LAG = 0.35        # ...this many seconds later
@@ -98,7 +102,8 @@ class HeadMover:
 
     def gesture(self, name):
         """Shake "no" or nod "yes" (from a [shake] / [nod] in her reply), on top of her pose."""
-        allowed = self.switches["lookaround"] if name == "lookaround" else self.switches["gestures"]
+        allowed = (True if name == "dance" else          # asked for by name in the Studio: always
+                   self.switches["lookaround"] if name == "lookaround" else self.switches["gestures"])
         if (name in MOTIONS or name in KEYFRAMES) and allowed:
             self.motion = (name, self.clock())
 

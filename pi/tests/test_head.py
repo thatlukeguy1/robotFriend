@@ -243,3 +243,18 @@ def test_the_studio_sliders_win_for_a_while():
     assert abs(mover.angle["pan"] + 30) < 2 and abs(mover.angle["tilt"] - 10) < 2
     run(mover, clock, 4)
     assert mover.angle["pan"] > 5                                # back to her thinking pose
+
+
+def test_she_dances_both_ways_then_settles_even_with_gestures_off():
+    mover, neck, face, clock = setup()
+    mover.switches["gestures"] = False
+    run(mover, clock, 1)
+    mover.gesture("dance")
+    pans = []
+    for _ in range(int(7.5 * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+        pans.append(mover.angle["pan"])
+    assert max(pans) > 15 and min(pans) < -15
+    run(mover, clock, 2)
+    assert abs(mover.angle["pan"]) < 0.5 and mover.motion is None

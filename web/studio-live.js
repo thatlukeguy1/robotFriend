@@ -156,6 +156,7 @@
   }
   $("live-centre").addEventListener("click", () => { $("live-pan").value = 0; $("live-tilt").value = 0; showAngles(); command({ kind: "centre" }); });
   $("live-follow").addEventListener("click", () => command({ kind: "follow" }));
+  $("live-dance").addEventListener("click", () => command({ kind: "dance" }));
 
   // ------------------------------------------------------------ what she sees
   const canvas = $("live-camera"), camNote = $("live-camera-note");

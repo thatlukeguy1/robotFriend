@@ -84,7 +84,7 @@ def check(command):
         if not isinstance(minutes, (int, float)) or not 1 <= minutes <= 180:
             raise CommandError("Focus for 1 to 180 minutes.")
         return {"kind": "focus", "minutes": int(minutes)}
-    if kind in ("centre", "follow", "sleep", "wake", "focus_stop"):
+    if kind in ("centre", "follow", "sleep", "wake", "focus_stop", "dance"):
         return {"kind": kind}
     raise CommandError("She doesn't know that command.")
 
