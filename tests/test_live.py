@@ -39,7 +39,7 @@ def test_the_endpoints(tmp_path):
     from tests.test_server import make
     _, _, client = make(tmp_path)
     assert client.post("/live/command", json={"kind": "face", "name": "happy"}).status_code == 200
-    assert client.post("/live/command", json={"kind": "dance"}).status_code == 400
+    assert client.post("/live/command", json={"kind": "self_destruct"}).status_code == 400
     assert client.get("/body/commands").get_json()["commands"][0]["name"] == "happy"
     client.post("/body/status", json={"state": "awake", "mood": "idle"})
     s = client.get("/live/status").get_json()
