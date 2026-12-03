@@ -899,6 +899,30 @@ Lever connectors grip bare stranded wire, not jumper ends; screw terminals need 
 insulation under the screw. And never move the amp back to the Pi's pin 2: its loud words pulled
 the Pi's power down every time she spoke.
 
+### An alert when the power dips
+
+`pi/bolt_body/power.py` checks the power once a second (read its LESSON on catching short dips).
+When it dips, Riley writes `⚡ POWER DIP at …` in her log, shows ⚡ on her screen for a few seconds,
+holds her head still for a minute (the servos are the biggest sudden load), and tells Home
+Assistant straight away. Its **Power dips** sensor (on the Riley device) counts them since she
+started, so this automation sends your phone a notification (Settings → Automations → Create →
+three dots → Edit in YAML; change `notify.mobile_app_your_phone` to your phone's):
+
+```yaml
+alias: Riley power dip
+triggers:
+  - trigger: state
+    entity_id: sensor.riley_power_dips
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}"
+actions:
+  - action: notify.mobile_app_your_phone
+    data:
+      title: "⚡ Riley's power dipped"
+      message: "Dip number {{ trigger.to_state.state }} since she started. Check her wiring."
+```
+
 ### The code helps too (coming with the servo code)
 
 - **Big moves use one servo at a time**, easing in and out, so the current never spikes

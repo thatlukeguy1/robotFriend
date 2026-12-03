@@ -718,7 +718,11 @@ def main():
     threading.Thread(target=record_replies, daemon=True).start()
     threading.Thread(target=body.watch_settings, daemon=True).start()   # the Studio's Body tab
     from .ha_sensors import start as start_sensors
-    if start_sensors(body.status):                                    # MQTT_HOST in bolt.env
+    sensors = start_sensors(body.status)
+    from .power import start as watch_power
+    if watch_power(face, head, sensors):
+        print("   (watching the power: a dip shows ⚡ and goes in the log)", flush=True)
+    if sensors:                                    # MQTT_HOST in bolt.env
         print("   (reporting to Home Assistant over MQTT every 30 s)", flush=True)
     # LESSON: "sudo systemctl stop bolt-body" (or shutting down) sends a SIGTERM signal: "please
     # finish". Normally Python just stops dead. Turning it into SystemExit means the `finally`

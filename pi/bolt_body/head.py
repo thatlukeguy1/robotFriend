@@ -90,6 +90,7 @@ class HeadMover:
         # Studio's Movement tab: each kind of movement on or off
         self.switches = {k: True for k in ("sleep", "listen", "think", "talk", "moods", "gestures", "lookaround")}
         self.motion = None                               # (name, started) of a shake or nod in progress
+        self.rest_until = 0.0                            # after a power dip: hold still until then (power.py)
         self.person = None                               # (pan towards them, when last seen)
         self._stop = threading.Event()
         self._thread = None
@@ -179,7 +180,8 @@ class HeadMover:
     # ------------------------------------------------ moving there, gently
     def step(self, dt=1 / RATE):
         t = self.clock()
-        goal = self.target(t) if self.enabled else {"pan": 0.0, "tilt": 0.0}
+        resting = t < self.rest_until
+        goal = self.target(t) if self.enabled and not resting else dict(self.angle if resting else {"pan": 0.0, "tilt": 0.0})
         sleeping = self.mood == "sleeping"
         quick = self.motion is not None                 # a shake or nod: follow it closely
         moved = False

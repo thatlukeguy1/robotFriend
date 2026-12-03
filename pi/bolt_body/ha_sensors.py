@@ -52,6 +52,7 @@ SENSORS = {
     "wifi": ("Wi-Fi signal", "dBm", "signal_strength", None, True),
     "booted": ("Started", None, "timestamp", None, True),
     "power": ("Power", None, None, "mdi:power-plug", True),
+    "power_dips": ("Power dips", None, None, "mdi:flash-alert", True),   # since start-up: notify on a change
     "riley": ("Riley", None, None, "mdi:robot-happy", False),
 }
 POWER_PROBLEM = "power_problem"     # a binary sensor: on = under-voltage or slowed down right now
@@ -130,6 +131,7 @@ class Readings:
 
     def __init__(self, riley_state=lambda: None):
         self.riley_state = riley_state
+        self.dips = lambda: None                  # set by power.py
         self.last_cpu = cpu_times(_read("/proc/stat") or "cpu 0 0 0 0")
 
     def now(self):
@@ -149,6 +151,7 @@ class Readings:
             "wifi": wifi_dbm(_read("/proc/net/wireless")),
             "booted": datetime.fromtimestamp(time.time() - uptime, timezone.utc).replace(microsecond=0).isoformat(),
             "power": power,
+            "power_dips": self.dips(),
             POWER_PROBLEM: "ON" if problem else "OFF",
             "riley": self.riley_state() or "unknown",
         }

@@ -223,3 +223,14 @@ def test_each_kind_of_movement_can_be_switched_off():
     assert mover.motion is None
     mover.gesture("lookaround")                                  # a separate switch: still on
     assert mover.motion is not None
+
+
+def test_after_a_power_dip_the_head_holds_still():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 1)
+    mover.rest_until = clock.t + 5
+    face.state = "thinking"
+    run(mover, clock, 3)
+    assert abs(mover.angle["pan"]) < 0.5                         # resting: no move to "thinking"
+    run(mover, clock, 5)
+    assert mover.angle["pan"] > 5                                # rest over: moving again
