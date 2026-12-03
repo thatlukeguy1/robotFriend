@@ -164,3 +164,31 @@ def test_a_reminder_looks_one_way_then_the_other_then_back():
     assert max(tilts) > 4                                          # with a lift
     run(mover, clock, 1.5)
     assert abs(mover.angle["pan"]) < 0.5 and abs(mover.angle["tilt"]) < 0.5
+
+
+def test_she_faces_whoever_the_camera_found_then_comes_back():
+    mover, neck, face, clock = setup(state="listening")
+    run(mover, clock, 1)
+    mover.look_at(25)
+    run(mover, clock, 2)
+    assert abs(mover.angle["pan"] - 25) < 2
+    run(mover, clock, H.FOLLOW_HOLD + 3)                         # lost sight of you: back to the middle
+    assert abs(mover.angle["pan"]) < 2
+
+
+def test_small_movements_dont_make_her_hunt():
+    mover, neck, face, clock = setup()
+    mover.look_at(20)
+    mover.look_at(21.5)                                           # a little shuffle: ignored
+    assert mover.person[0] == 20
+    mover.look_at(40)                                             # a real move: half way each time
+    assert mover.person[0] == 30
+    mover.look_at(500)                                            # never past the neck's limit
+    assert mover.person[0] <= LIMITS["pan"]
+
+
+def test_asleep_she_doesnt_follow():
+    mover, neck, face, clock = setup(dozing=True)
+    mover.look_at(30)
+    run(mover, clock, 2)
+    assert abs(mover.angle["pan"]) < 1

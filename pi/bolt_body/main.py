@@ -95,6 +95,10 @@ class Body:
         self.things = None                 # the object finder for the 📷 view (see objects.py), made when first needed
         self.things_broken = False
         self.talking = False               # in a conversation: the 📷 view skips its boxes meanwhile
+        self.head = None                   # the moving head (head.py), if the servo board answers
+        self.follow = os.environ.get("HEAD_FOLLOW", "on").lower() not in ("off", "0", "no")
+        self.camera_hfov = float(os.environ.get("CAMERA_HFOV", "66"))   # Camera Module 3: 66; the Wide: 102
+        self.follow_flip = os.environ.get("HEAD_FOLLOW_REVERSE", "0") in ("1", "yes", "true")
         from .echo import EchoCanceller
         self.echo = EchoCanceller()        # takes her own voice out of the mic while she talks (echo.py)
         self.echo_on = True                # Studio: echo cancelling
@@ -190,6 +194,7 @@ class Body:
                 else:
                     self.motion.last = None
                 self.look_for_faces(clock())
+                self.follow_speaker()
             except Exception as e:  # the camera must never stop Riley listening
                 print(f"   ! camera: {e}", flush=True)
                 sleep(5)
@@ -245,6 +250,31 @@ class Body:
                 self.reported[name] = now
                 print(f"   (recognised {name})", flush=True)
                 self.brain.presence(name)
+
+    def follow_speaker(self):
+        """LESSON: turning to face you. Only while she's listening or thinking in a conversation
+        (never while idle: no following people round the room), twice a second, she finds the
+        biggest face in a small picture and turns her head towards it. The camera turns WITH her
+        head, so a face at the picture's edge means "turn this much MORE": its angle is where the
+        head is now, plus how far off-centre the face is. Pictures never leave the Pi."""
+        head = self.head
+        if not (head and self.follow and self.talking and self.camera):
+            return
+        if getattr(self.face, "state", "") not in ("listening", "thinking"):
+            return
+        if self.faces is None:                          # nobody taught yet: still find faces
+            self.faces = False
+            from .faces import Recogniser
+            self.faces = Recogniser()
+        if not self.faces:
+            return
+        import cv2
+        pan_now = head.angle["pan"]                     # where she's facing as the picture is taken
+        picture = cv2.resize(self.camera.frame(), (320, 240))
+        boxes = self.faces.boxes(picture)
+        if boxes:
+            biggest = max(boxes, key=lambda b: b[2] * b[3])
+            head.look_at(bearing(biggest, 320, pan_now, self.camera_hfov, self.follow_flip))
 
     def load_acks(self, phrases, sleepy=False):
         """Ask the brain to say each reply once, and keep the audio ready for later."""
@@ -613,6 +643,15 @@ class Body:
                     if best_until <= 0:
                         print(f"   (nearly woke: score {best:.2f}, needs {threshold:.2f})", flush=True)
                         best = 0.0
+
+
+def bearing(box, width, pan_now, hfov=66.0, flip=False):
+    """The pan angle (degrees) that would face the middle of this face box. Her pan + is HER left,
+    which is the LEFT of the camera's picture (it sees what she sees), so a face left of the middle
+    means turn more to + . flip=True for a camera that's mounted mirrored."""
+    off_centre = (box[0] + box[2] / 2) / width - 0.5        # -0.5 (left edge) .. 0.5 (right edge)
+    turn = -off_centre * hfov
+    return pan_now + (-turn if flip else turn)
 
 
 def main():

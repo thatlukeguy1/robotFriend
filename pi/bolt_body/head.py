@@ -72,6 +72,8 @@ SLEEP_SPEED = 6.0        # sinking off to sleep: about 3 s for the whole way dow
 DEADBAND = 0.4           # don't bother the board with changes smaller than this
 RELEASE_PAN_AFTER = 3.0  # seconds still before pan goes limp
 RATE = 25                # updates a second
+FOLLOW_HOLD = 8.0        # after losing sight of you, keep facing where you were this long
+FOLLOW_STEADY = 3.0      # ignore changes smaller than this (degrees): no hunting from side to side
 
 
 class HeadMover:
@@ -85,6 +87,7 @@ class HeadMover:
         self.pan_released = False
         self.enabled = True
         self.motion = None                               # (name, started) of a shake or nod in progress
+        self.person = None                               # (pan towards them, when last seen)
         self._stop = threading.Event()
         self._thread = None
 
@@ -92,6 +95,21 @@ class HeadMover:
         """Shake "no" or nod "yes" (from a [shake] / [nod] in her reply), on top of her pose."""
         if name in MOTIONS or name in KEYFRAMES:
             self.motion = (name, self.clock())
+
+    def look_at(self, pan):
+        """The camera found someone at this pan angle (degrees, the same as the neck's): face them.
+        Small changes are ignored, and bigger ones only go half way each time, so her head settles
+        on you instead of chasing every little movement (or its own, as the camera turns with it)."""
+        from .servos import LIMITS
+        pan = max(-LIMITS["pan"], min(LIMITS["pan"], pan))
+        now = self.clock()
+        if self.person and now - self.person[1] < FOLLOW_HOLD:
+            old = self.person[0]
+            if abs(pan - old) < FOLLOW_STEADY:
+                self.person = (old, now)
+                return
+            pan = old + (pan - old) * 0.5
+        self.person = (pan, now)
 
     # ------------------------------------------------ what the head should be doing
     def current_mood(self):
@@ -125,6 +143,8 @@ class HeadMover:
                     break
         if mood != "sleeping":
             pan += self.eyes_x(t) * GLANCE_DEGREES * FOLLOW_EYES
+            if self.person and t - self.person[1] < FOLLOW_HOLD:
+                pan += self.person[0]                     # facing whoever she's talking to
         pose = {"pan": pan, "tilt": tilt}
         if self.motion:
             name, started = self.motion

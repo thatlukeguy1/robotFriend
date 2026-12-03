@@ -139,6 +139,14 @@ class Recogniser:
         return [([int(v) for v in f[:4]], self.describer.feature(self.describer.alignCrop(picture, f)).ravel())
                 for f in found if min(f[2], f[3]) >= SMALLEST_FACE]
 
+    def boxes(self, picture):
+        """Just WHERE the faces are ([x, y, width, height] each), without working out who: much
+        quicker, for turning her head towards you (see follow_speaker in main.py)."""
+        h, w = picture.shape[:2]
+        self.finder.setInputSize((w, h))
+        _, found = self.finder.detect(picture)
+        return [] if found is None else [[int(v) for v in f[:4]] for f in found]
+
     def describe_all(self, picture):
         return [d for _, d in self.find_all(picture)]
 

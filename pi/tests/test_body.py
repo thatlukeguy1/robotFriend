@@ -555,3 +555,12 @@ def test_quiet_announcements_are_not_said():
         {"id": 1, "text": "Motion spotted", "quiet": True}, {"id": 2, "text": "Timer done"}]}
     b.check_reminders(place)
     assert b.announcements == ["Timer done"] and place["seen"] == 2
+
+
+def test_the_bearing_to_a_face():
+    from bolt_body.main import bearing
+    middle = [150, 100, 20, 20]                                 # centred in a 320-wide picture
+    assert bearing(middle, 320, 10) == 10                         # straight ahead: stay where she is
+    left = [0, 100, 20, 20]                                       # near the picture's left edge
+    assert bearing(left, 320, 0) > 25                             # her left is + : turn that way
+    assert bearing(left, 320, 0, flip=True) < -25                 # a mirrored camera: the other way

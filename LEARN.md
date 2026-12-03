@@ -959,7 +959,14 @@ mood the face already shows gets a matching head movement.
   the chime plays: "excuse me!". It's a list of keyframes (`KEYFRAMES` in `head.py`), so it's easy
   to reshape.
 
-Not yet: turning towards whoever is speaking.
+* **Turning to face you** (`follow_speaker` in `main.py`): while she's *listening or thinking* in a
+  conversation (never while idle: no following people round the room), the camera looks twice a
+  second, finds the biggest face, and she turns towards it. The camera turns WITH her head, so the
+  maths is "where the head is now, plus how far off-centre the face is" (the camera sees 66° across).
+  Changes under 3° are ignored and bigger ones go half way at a time, so she settles on you instead
+  of hunting from side to side. Lose you for 8 s and she comes back to the middle. Only face
+  POSITIONS are found (not who), and no picture leaves the Pi. `HEAD_FOLLOW=off` turns it off;
+  `HEAD_FOLLOW_REVERSE=1` if she turns away from you.
 
 **Later, with the camera (and maybe the second mic):** turning towards whoever is
 speaking. The camera can find a face; two microphones a few centimetres apart can tell
