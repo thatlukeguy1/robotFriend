@@ -111,6 +111,7 @@
     <a href="#face" role="tab" id="tab-link-face" aria-controls="tab-face">Face</a>
     <a href="#personality" role="tab" id="tab-link-personality" aria-controls="tab-personality">Personality</a>
     <a href="#body" role="tab" id="tab-link-body" aria-controls="tab-body">Body</a>
+    <a href="#movement" role="tab" id="tab-link-movement" aria-controls="tab-movement">Movement</a>
   </nav>
 
   <!-- =========================== FACE =========================== -->
@@ -236,7 +237,26 @@
     <p>A new reply takes a few seconds longer the first time, while Bolt records it in her voice.</p>
   </section>
 </section>
+
+<!-- ========================== MOVEMENT =========================== -->
+<section class="tab" id="tab-movement" role="tabpanel" aria-labelledby="tab-link-movement" hidden>
+  <section class="panel" aria-labelledby="m-title">
+    <h2 id="m-title">How her head moves</h2>
+    <p>Turn each kind of head movement on or off. After you save, she picks it up within 30 seconds,
+       with no restart. Her eyes and face keep doing everything either way: these are only her neck.</p>
+    <div id="m-groups"></div>
+  </section>
+</section>
 </main>
+
+<div class="savebar" data-tab="movement" hidden>
+  <div class="inner">
+    <span id="m-status" role="status">Loading…</span>
+    <div class="row">
+      <button type="button" id="m-save" class="primary">Save to Bolt</button>
+    </div>
+  </div>
+</div>
 
 <div class="savebar" data-tab="body" hidden>
   <div class="inner">
@@ -275,7 +295,7 @@
 <script src="/static/face.js"></script>
 <script>
 // ------------------------------------------------------------- TABS
-const TABS = ["face", "personality", "body"];
+const TABS = ["face", "personality", "body", "movement"];
 function showTab() {
   if (location.hash === "#eyes") history.replaceState(null, "", "#face");  // the old name for this tab
   const name = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "face";

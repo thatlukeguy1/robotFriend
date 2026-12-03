@@ -203,3 +203,23 @@ def test_with_idle_movement_off_she_stays_still_until_spoken_to():
     face.state = "listening"
     run(mover, clock, 2)
     assert mover.angle["pan"] > 5                                # talking to her: moving again
+
+
+def test_each_kind_of_movement_can_be_switched_off():
+    mover, neck, face, clock = setup(dozing=True)
+    mover.switches["sleep"] = False
+    run(mover, clock, 5)
+    assert abs(mover.angle["tilt"]) < 0.5                        # no droop
+    mover, neck, face, clock = setup(state="thinking")
+    mover.switches["think"] = False
+    run(mover, clock, 3)
+    assert abs(mover.angle["pan"]) < 0.5 and abs(mover.angle["tilt"]) < 0.5
+    mover, neck, face, clock = setup(state="happy")
+    mover.switches["moods"] = False
+    run(mover, clock, 3)
+    assert abs(mover.angle["tilt"]) < 0.5
+    mover.switches["gestures"] = False
+    mover.gesture("shake")
+    assert mover.motion is None
+    mover.gesture("lookaround")                                  # a separate switch: still on
+    assert mover.motion is not None

@@ -34,6 +34,7 @@ NUMBERS = {
                            1, 10, 1, 5),
     "quiet_from": ("Quiet hours start at (hour, 24-hour clock)", 0, 23, 1, 23),
     "quiet_until": ("Quiet hours end at (hour, 24-hour clock)", 0, 23, 1, 7),
+    "head_size": ("Head movement: how big every move is (%)", 25, 150, 5, 100),
 }
 # name: (label, {value: what the Studio shows}, default). Pick-one-of settings.
 CHOICES = {
@@ -52,8 +53,15 @@ CHOICES = {
     "head_moves": ("Head movement: her neck moves with her moods", {"on": "On", "off": "Off (head stays still, facing forward)"}, "on"),
     "head_idle": ("Head movement while idle: glancing about when nobody's talking to her",
                   {"on": "On", "off": "Off (still until you talk to her)"}, "on"),
+    "head_sleep": ("Head droops forward when she dozes", {"on": "On", "off": "Off"}, "on"),
     "head_follow": ("Turn to face you while she listens (camera on the Pi; no pictures leave it)",
                     {"on": "On", "off": "Off"}, "on"),
+    "head_listen": ("Little nods while she listens", {"on": "On", "off": "Off"}, "on"),
+    "head_think": ("Looks up and away while she thinks", {"on": "On", "off": "Off"}, "on"),
+    "head_talk": ("Bobs on her louder words while she talks", {"on": "On", "off": "Off"}, "on"),
+    "head_moods": ("Head poses for her moods (happy, sad, surprised, confused, sarcastic...)", {"on": "On", "off": "Off"}, "on"),
+    "head_gestures": ("Shaking her head \"no\" and nodding \"yes\"", {"on": "On", "off": "Off"}, "on"),
+    "head_lookaround": ("A look around when she announces something", {"on": "On", "off": "Off"}, "on"),
 }
 OLD_VALUES = {True: "on", False: "off"}   # it used to be a tick box: saved settings from then still work
 REPLIES = ("replies", "What she says when she hears her name (one per line; empty = a soft chime)",
@@ -72,10 +80,14 @@ GROUPS = [
     ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds"]),
     ("Touch screen", ["touch_min_ms", "touch_hold_seconds"]),
     ("Camera", ["camera_wakes", "motion_sensitivity"]),
-    ("Head movement", ["head_moves", "head_idle", "head_follow"]),
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
     ("Quiet hours", ["quiet_hours", "quiet_from", "quiet_until"]),
     ("Extras", ["christmas_hat"]),
+    # the Studio's MOVEMENT tab (her head): a third item says which tab a group goes on
+    ("Overall", ["head_moves", "head_size"], "movement"),
+    ("While nobody's talking to her", ["head_idle", "head_sleep"], "movement"),
+    ("In a conversation", ["head_follow", "head_listen", "head_think", "head_talk"], "movement"),
+    ("Moods and gestures", ["head_moods", "head_gestures", "head_lookaround"], "movement"),
 ]
 NAMES = {
     "volume": ("Speaker volume", "How loud she talks, in %."),
@@ -94,10 +106,21 @@ NAMES = {
                                        "accidental taps."),
     "touch_hold_seconds": ("Hold to turn off", "Seconds to hold the screen to turn her off."),
     "camera_wakes": ("Screen on when she sees you", "Turns the screen on; she stays asleep until you talk or tap. Checked on the Pi: no pictures leave it."),
-    "head_moves": ("Head movement", "Her head nods, turns and bobs with her moods. Off = it stays facing forward "
+    "head_moves": ("Head movement", "Everything below at once. Off = her head stays facing forward and still "
                    "(handy if the power dips: the Pi's log or Home Assistant shows them)."),
-    "head_idle": ("While idle", "When nobody's talking to her, her head follows her eyes' glances. Off = it stays "
-                  "still (and the pan servo rests) until you talk to her. Dozing still droops her head."),
+    "head_size": ("Size", "Every move bigger or smaller, in %. 100 = as designed."),
+    "head_idle": ("Idle glancing", "When nobody's talking to her, her head follows her eyes' glances a little. Off = "
+                  "it stays still (and the pan servo rests) until you talk to her."),
+    "head_sleep": ("Sleepy droop", "Her head sinks slowly forward as she dozes off, and lifts when she wakes."),
+    "head_listen": ("Listening nods", "Small slow nods while you talk, and a little lift when she hears her name."),
+    "head_think": ("Thinking look", "She looks up and away while she works out an answer."),
+    "head_talk": ("Talking bobs", "Small nods on her louder words while she speaks."),
+    "head_moods": ("Mood poses", "A head pose for each mood: a double bob for happy, a drop for sad, a jump for "
+                   "surprised, a look down and aside for confused, a turn away for unimpressed."),
+    "head_gestures": ("Shake and nod", "A head shake when the answer's no or she can't do something, a nod for a "
+                      "definite yes. Claude decides when."),
+    "head_lookaround": ("Announcement look-around", "A lift and a look one way, then the other, while the chime plays "
+                        "for a reminder, a timer or a Home Assistant message."),
     "head_follow": ("Turn to face you", "While she's listening or thinking, she turns towards the nearest face. Only "
                     "where faces are is worked out, on the Pi; no pictures leave it."),
     "motion_sensitivity": ("Movement sensitivity", "How small a movement turns her screen on. Higher = notices smaller ones."),
@@ -132,8 +155,9 @@ def describe():
     choices = [{"key": k, "label": label, "options": [{"value": v, "label": text} for v, text in options.items()],
                 "default": default} for k, (label, options, default) in CHOICES.items()]
     fields = {f["key"]: {**f, "kind": "number"} for f in numbers} | {f["key"]: {**f, "kind": "choice"} for f in choices}
-    groups = [{"title": title, "fields": [{**fields[k], "name": NAMES[k][0], "hint": NAMES[k][1]} for k in keys]}
-              for title, keys in GROUPS]
+    groups = [{"title": g[0], "tab": g[2] if len(g) > 2 else "body",
+               "fields": [{**fields[k], "name": NAMES[k][0], "hint": NAMES[k][1]} for k in g[1]]}
+              for g in GROUPS]
     lists = [{"key": key, "label": label, "default": default, "max": MAX_REPLIES, "maxLength": MAX_REPLY_LENGTH}
              for key, label, default in (REPLIES, SLEEPY_REPLIES)]
     return {"groups": groups, "numbers": numbers, "choices": choices, "replies": lists[0], "lists": lists}

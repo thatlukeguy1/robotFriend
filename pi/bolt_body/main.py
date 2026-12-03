@@ -322,6 +322,9 @@ class Body:
         if self.head:                                          # the moving head (head.py)
             self.head.enabled = s.get("head_moves", "on") == "on"
             self.head.idle_moves = s.get("head_idle", "on") == "on"
+            self.head.size = max(0.25, min(1.5, s.get("head_size", 100) / 100))
+            for k in self.head.switches:
+                self.head.switches[k] = s.get("head_" + k, "on") == "on"
         self.motion.sensitivity = s.get("motion_sensitivity", 5)
         self.face.hat_mode = s.get("christmas_hat", "off")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:

@@ -945,8 +945,10 @@ mood the face already shows gets a matching head movement.
   bearing holds the head). Tilt keeps holding, or her head would droop.
 * **Safe limits:** everything goes through `servos.Neck`, which never passes the printed neck's
   limits (90° turn, 20° nod), whatever the pose says.
-* **Switches in the Studio's Body tab** ("Head movement"): the whole head on or off, glancing about while
-  idle on or off, and turning to face you on or off. They take over from `bolt.env` once you save there.
+* **The Studio's Movement tab** switches each kind of movement on or off (idle glancing, the sleepy droop,
+  listening nods, the thinking look, talking bobs, mood poses, shake and nod, the announcement look-around,
+  turning to face you), plus the whole head and a size slider. It's the same settings store as the Body tab
+  (each group in `body_settings.py` says which tab it's on), and they take over from `bolt.env` once saved.
 * **Settings in `bolt.env`:** `HEAD_MOVES=off` keeps her still; `HEAD_MOVE_SIZE` (0 to 1.5)
   makes every move smaller or bigger. The poses themselves are `POSES` in `head.py`.
 * **Stopping her** turns her head back to the middle, slowly, before letting the servos go.

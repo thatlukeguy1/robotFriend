@@ -87,6 +87,8 @@ class HeadMover:
         self.pan_released = False
         self.enabled = True
         self.idle_moves = True                           # Studio: glancing about while idle
+        # Studio's Movement tab: each kind of movement on or off
+        self.switches = {k: True for k in ("sleep", "listen", "think", "talk", "moods", "gestures", "lookaround")}
         self.motion = None                               # (name, started) of a shake or nod in progress
         self.person = None                               # (pan towards them, when last seen)
         self._stop = threading.Event()
@@ -94,7 +96,8 @@ class HeadMover:
 
     def gesture(self, name):
         """Shake "no" or nod "yes" (from a [shake] / [nod] in her reply), on top of her pose."""
-        if name in MOTIONS or name in KEYFRAMES:
+        allowed = self.switches["lookaround"] if name == "lookaround" else self.switches["gestures"]
+        if (name in MOTIONS or name in KEYFRAMES) and allowed:
             self.motion = (name, self.clock())
 
     def look_at(self, pan):
@@ -129,13 +132,16 @@ class HeadMover:
         mood = self.current_mood()
         if mood != self.mood:
             self.mood, self.mood_since = mood, t
-        pan, tilt, nod, period = POSES.get(mood, POSES["idle"])
+        switch = {"sleeping": "sleep", "listening": "listen", "thinking": "think", "speaking": "talk",
+                  "idle": None}.get(mood, "moods")
+        posing = switch is None or self.switches.get(switch, True)
+        pan, tilt, nod, period = POSES.get(mood, POSES["idle"]) if posing else POSES["idle"]
         since = t - self.mood_since
         if nod and period:
             tilt += nod * math.sin(since / period * 2 * math.pi)
-        if mood == "speaking":                        # bobs on the louder words
+        if mood == "speaking" and posing:             # bobs on the louder words
             tilt += VOICE_BOB * float(getattr(self.face, "mouth", 0.0) or 0.0)
-        steps = GESTURES.get(mood)
+        steps = GESTURES.get(mood) if posing else None
         if steps and since < steps[-1][0]:
             for (t0, a), (t1, b) in zip(steps, steps[1:]):
                 if t0 <= since < t1:

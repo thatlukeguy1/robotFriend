@@ -1,5 +1,7 @@
 /*
- * The Studio's BODY tab: volume, sleeping and listening, for the body on the Pi.
+ * The Studio's BODY and MOVEMENT tabs: volume, sleeping and listening, and how her head moves,
+ * for the body on the Pi. Both are one set of settings (one save), shown on two tabs: each group
+ * says which tab it belongs on.
  *
  * LESSON: the form is built from what the brain describes (GET /body-settings
  * sends the labels, limits and defaults), so adding a setting only means
@@ -10,7 +12,9 @@
   const $ = (id) => document.getElementById(id);
   let form, saved, values = {};
 
-  const setStatus = (text, kind = "") => { $("b-status").textContent = text; $("b-status").className = kind; };
+  const setStatus = (text, kind = "") => {
+    for (const id of ["b-status", "m-status"]) { const el = $(id); if (el) { el.textContent = text; el.className = kind; } }
+  };
   // The two reply lists: her usual ones, and the sleepy ones (after a doze)
   const BOXES = [["b-replies", 0], ["b-sleepy", 1]];
   const lines = (id) => $(id).value.split("\n").map((r) => r.trim()).filter(Boolean);
@@ -52,9 +56,10 @@
 
   function show(settings) {
     values = {};
-    const box = $("b-groups");
-    box.innerHTML = "";
+    const boxes = { body: $("b-groups"), movement: $("m-groups") };
+    for (const b of Object.values(boxes)) if (b) b.innerHTML = "";
     for (const g of form.groups) {                      // one header per group (see GROUPS in body_settings.py)
+      const box = boxes[g.tab || "body"] || boxes.body;
       const section = document.createElement("section"); section.className = "setting-group";
       const h = document.createElement("h3"); h.textContent = g.title;
       const grid = document.createElement("div"); grid.className = "settings";
@@ -71,6 +76,7 @@
     for (const [id, i] of BOXES) if (lists()[i]) $(id + "-count").textContent = `${lines(id).length} / ${lists()[i].max}`;
     const dirty = !same(current(), saved);
     $("b-save").disabled = !dirty;
+    if ($("m-save")) $("m-save").disabled = !dirty;
     if (mark) setStatus(dirty ? "Unsaved changes" : "No changes", dirty ? "dirty" : "");
   }
 
@@ -93,13 +99,15 @@
   }
 
   for (const [id] of BOXES) $(id).addEventListener("input", () => changed());
-  $("b-save").addEventListener("click", async () => {
+  const save = async () => {
     try {
       saved = (await send("PUT", "/body-settings", current())).current;
       show(saved);
       setStatus("Saved. Bolt picks it up within 30 seconds.", "good");
     } catch (e) { setStatus(e.message, "bad"); }
-  });
+  };
+  $("b-save").addEventListener("click", save);
+  if ($("m-save")) $("m-save").addEventListener("click", save);
   $("b-original").addEventListener("click", async () => {
     if (!confirm("Go back to the settings Bolt came with?")) return;
     try {

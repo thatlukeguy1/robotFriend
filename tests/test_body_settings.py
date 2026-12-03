@@ -60,7 +60,7 @@ def test_christmas_hat_choice(tmp_path):
 
 def test_every_setting_has_a_group_and_a_name():
     from robot_friend.body_settings import CHOICES, GROUPS, NAMES, NUMBERS, describe
-    grouped = [k for _, keys in GROUPS for k in keys]
+    grouped = [k for g in GROUPS for k in g[1]]
     assert sorted(grouped) == sorted(list(NUMBERS) + list(CHOICES))        # every setting, exactly once
     assert set(NAMES) == set(grouped)
     first = describe()["groups"][0]
