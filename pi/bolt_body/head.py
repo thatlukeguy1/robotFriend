@@ -56,6 +56,8 @@ GESTURES = {
     "surprised": [(0.0, 0), (0.12, 5), (0.5, 0)],                         # a little jump back
     "listening": [(0.0, 0), (0.2, 5), (0.6, 0)],                          # "yes?" lift
 }
+# a gesture Claude asks for ([shake] / [nod]): which servo, how far each way, swings, seconds for the lot
+MOTIONS = {"shake": ("pan", 12.0, 2, 1.3), "nod": ("tilt", 6.0, 2, 1.0)}
 FOLLOW_EYES = 0.4        # how much of an eye glance the head follows...
 FOLLOW_LAG = 0.35        # ...this many seconds later
 GLANCE_DEGREES = 30      # an eye glance all the way to the side = this many degrees of head turn
@@ -77,8 +79,14 @@ class HeadMover:
         self.still_since = clock()
         self.pan_released = False
         self.enabled = True
+        self.motion = None                               # (name, started) of a shake or nod in progress
         self._stop = threading.Event()
         self._thread = None
+
+    def gesture(self, name):
+        """Shake "no" or nod "yes" (from a [shake] / [nod] in her reply), on top of her pose."""
+        if name in MOTIONS:
+            self.motion = (name, self.clock())
 
     # ------------------------------------------------ what the head should be doing
     def current_mood(self):
@@ -112,20 +120,30 @@ class HeadMover:
                     break
         if mood != "sleeping":
             pan += self.eyes_x(t) * GLANCE_DEGREES * FOLLOW_EYES
-        return {"pan": pan * self.size, "tilt": tilt * self.size}
+        pose = {"pan": pan, "tilt": tilt}
+        if self.motion:
+            name, started = self.motion
+            axis, size, swings, seconds = MOTIONS[name]
+            k = (t - started) / seconds
+            if k >= 1:
+                self.motion = None
+            else:   # swings that start and end gently (a sine, faded in and out)
+                pose[axis] += size * math.sin(k * swings * 2 * math.pi) * math.sin(k * math.pi)
+        return {k: v * self.size for k, v in pose.items()}
 
     # ------------------------------------------------ moving there, gently
     def step(self, dt=1 / RATE):
         t = self.clock()
         goal = self.target(t) if self.enabled else {"pan": 0.0, "tilt": 0.0}
         sleeping = self.mood == "sleeping"
+        quick = self.motion is not None                 # a shake or nod: follow it closely
         moved = False
         for name in ("pan", "tilt"):
             now = self.angle[name]
             gap = goal[name] - now
             limit = (SLEEP_SPEED if sleeping and name == "tilt" else SPEED[name]) * dt
             # ease: a fraction of the way each step (slow at the end), never faster than the limit
-            change = max(-limit, min(limit, gap * (1 - math.exp(-dt * 6))))
+            change = max(-limit, min(limit, gap * (1 - math.exp(-dt * (25 if quick else 6)))))
             if abs(gap) < 0.05:
                 change = gap
             self.angle[name] = now + change

@@ -86,6 +86,8 @@ class BrainLink:
                     yield ("say", event["text"], base64.b64decode(event["audio"]) if event.get("audio") else None)
                 elif event["type"] == "mood":
                     yield ("mood", event.get("name", ""))
+                elif event["type"] == "gesture":
+                    yield ("gesture", event.get("name", ""))
                 elif event["type"] == "show":
                     yield ("show", event.get("emoji", ""), event.get("text", ""))
                 elif event["type"] == "error":

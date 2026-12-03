@@ -470,6 +470,10 @@ class Body:
                 reply_face = event[1] or "speaking"
                 if spoke:                               # a change of mood part-way through
                     self.face.set_state(reply_face)
+            elif event[0] == "gesture":
+                print(f"   head:     {event[1]}")
+                if getattr(self, "head", None):
+                    self.head.gesture(event[1])           # a "no" shake or a "yes" nod (head.py)
             elif event[0] == "show":
                 print(f"   showing:  {event[1]} {event[2]}")
                 self.face.show_prop(event[1], event[2])
@@ -634,6 +638,7 @@ def main():
     body = Body(brain, mic, speaker, wake, button_pin=os.environ.get("BUTTON_PIN") or None, face=face)
     from .head import make_head
     head = make_head(face) if face.__class__.__name__ != "NoFace" else None   # the head watches the face
+    body.head = head
     from .touch import make_touch
     body.touch = make_touch(body.on_touch)                           # the touch screen, if TOUCH_IRQ_PIN is set
     from .camera import make_camera

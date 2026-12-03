@@ -949,7 +949,12 @@ mood the face already shows gets a matching head movement.
   makes every move smaller or bigger. The poses themselves are `POSES` in `head.py`.
 * **Stopping her** turns her head back to the middle, slowly, before letting the servos go.
 
-Not yet: the "no" shake, the reminder look-around, and turning towards whoever is speaking.
+* **Shaking "no" and nodding "yes"** are stage directions, like the moods: Claude writes `[shake]` or
+  `[nod]` at the start of a sentence (`[shake] I can't open the front door.`), the brain sends it to
+  the Pi as a "gesture" event, and the head shakes or nods on top of her pose. They don't change her
+  face, so a reply has its mood cue as well.
+
+Not yet: the reminder look-around, and turning towards whoever is speaking.
 
 **Later, with the camera (and maybe the second mic):** turning towards whoever is
 speaking. The camera can find a face; two microphones a few centimetres apart can tell

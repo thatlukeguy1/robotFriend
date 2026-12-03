@@ -119,3 +119,31 @@ def test_parking_goes_back_to_the_middle_and_lets_go():
     run(mover, clock, 3)
     mover.park()
     assert abs(neck.last("pan")) < 20 and set(neck.released) >= {0, 1}
+
+
+def test_a_shake_turns_both_ways_then_settles():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 1)
+    mover.gesture("shake")
+    pans = []
+    for _ in range(int(1.5 * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+        pans.append(mover.angle["pan"])
+    assert max(pans) > 5 and min(pans) < -5                     # clearly both ways
+    run(mover, clock, 1.5)
+    assert abs(mover.angle["pan"]) < 0.5 and mover.motion is None
+
+
+def test_a_nod_uses_the_tilt_and_unknown_gestures_are_ignored():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 1)
+    mover.gesture("wiggle")
+    assert mover.motion is None
+    mover.gesture("nod")
+    tilts = []
+    for _ in range(int(1.0 * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+        tilts.append(mover.angle["tilt"])
+    assert max(tilts) > 2 and abs(mover.angle["pan"]) < 0.5

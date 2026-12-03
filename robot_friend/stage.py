@@ -9,6 +9,7 @@ what to DO. "[sighs] Fine." Riley's replies work the same way. Claude writes:
 and before anything is spoken, this file takes the [brackets] out:
   * [happy] [sad] [surprised] [confused] [neutral] [sarcastic] [unimpressed] [annoyed]
     -> her FACE changes (a "mood"); [eyeroll] -> rolls her eyes, then the unimpressed stare
+  * [shake] [nod] -> her HEAD shakes "no" or nods "yes" (a "gesture"; the face stays as it is)
   * [show:🚆 22:15] -> a PROP appears on her screen: one emoji, plus a few
     characters of big text (a time, a temperature)
 Only the rest, "Oh no, your train's cancelled. The next one is at quarter past
@@ -23,15 +24,19 @@ import re
 MOODS = {"happy": "happy", "sad": "sad", "surprised": "surprised", "confused": "confused", "neutral": "speaking",
          "sarcastic": "sarcastic", "unimpressed": "unimpressed", "annoyed": "annoyed",
          "eyeroll": "eyeroll"}           # [eyeroll]: the unimpressed stare, rolling its eyes as it starts
-CUE = re.compile(r"\[(happy|sad|surprised|confused|neutral|sarcastic|unimpressed|annoyed|eyeroll)\]|\[show:\s*([^\]\n]{1,40})\]", re.IGNORECASE)
+GESTURES = ("shake", "nod")
+CUE = re.compile(r"\[(happy|sad|surprised|confused|neutral|sarcastic|unimpressed|annoyed|eyeroll|shake|nod)\]"
+                 r"|\[show:\s*([^\]\n]{1,40})\]", re.IGNORECASE)
 MAX_PROP_TEXT = 8
 
 
 def split_cues(text):
-    """("words to say", [("mood", expression), ("show", emoji, text)...]) from one piece of reply."""
+    """("words to say", [("mood", expression), ("gesture", "shake"), ("show", emoji, text)...]) from one piece of reply."""
     cues = []
     for m in CUE.finditer(text):
-        if m.group(1):
+        if m.group(1) and m.group(1).lower() in GESTURES:
+            cues.append(("gesture", m.group(1).lower()))
+        elif m.group(1):
             cues.append(("mood", MOODS[m.group(1).lower()]))
         else:
             emoji, _, label = m.group(2).strip().partition(" ")

@@ -486,6 +486,7 @@ def create_app(brain, notifications, ears=None, mouth=None, designs=None, securi
                             if cue[0] == "mood":
                                 faces.append(cue[1])
                             yield (line(type="mood", name=cue[1]) if cue[0] == "mood"
+                                   else line(type="gesture", name=cue[1]) if cue[0] == "gesture"
                                    else line(type="show", emoji=cue[1], text=cue[2]))
                         if not sentence:
                             continue
