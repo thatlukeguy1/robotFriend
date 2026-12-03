@@ -102,6 +102,8 @@ class Body:
         self.follow = os.environ.get("HEAD_FOLLOW", "on").lower() not in ("off", "0", "no")
         self.camera_hfov = float(os.environ.get("CAMERA_HFOV", "66"))   # Camera Module 3: 66; the Wide: 102
         self.follow_flip = os.environ.get("HEAD_FOLLOW_REVERSE", "0") in ("1", "yes", "true")
+        self.focus = None                  # a focus session in progress (focus.py)
+        self.things_lock = threading.Lock()  # the object finder: the 📷 view and focus mode take turns
         self.follow_until = 0.0            # the Studio's "Follow my face": follow even when not talking, until then
         from .echo import EchoCanceller
         self.echo = EchoCanceller()        # takes her own voice out of the mic while she talks (echo.py)
@@ -231,7 +233,8 @@ class Body:
                 if self.things is None:
                     from .objects import ObjectFinder
                     self.things = ObjectFinder()
-                boxes += [dict(t, kind="thing") for t in self.things.find(picture)]
+                with self.things_lock:
+                    boxes += [dict(t, kind="thing") for t in self.things.find(picture)]
             except Exception as e:                          # say so once, then just show faces
                 self.things_broken = True
                 print(f"   ! view objects: {e}", flush=True)
@@ -296,6 +299,8 @@ class Body:
         if head:
             status["pan"], status["tilt"] = round(head.angle["pan"], 1), round(head.angle["tilt"], 1)
         status["talking_level"] = int(self.speech_level())
+        if self.focus:
+            status["focus_left"], status["focus_nudges"] = self.focus.left(time.monotonic()), self.focus.nudges
         return status
 
     def do_command(self, c):
@@ -332,10 +337,74 @@ class Body:
             self.head.hold(0, 0, seconds=5)
         elif kind == "follow":
             self.follow_until = time.monotonic() + 30
+        elif kind == "sleep":
+            if not self.talking and hasattr(self.face, "clock"):   # her sleepy face, as if nobody had talked for ages
+                self.face.set_state("idle")
+                self.face.awake_since = self.face.clock() - self.face.sleep_after - 1
+        elif kind == "wake":
+            self.face.someone_here()
+            self.face.set_state("idle")
+        elif kind == "focus":
+            self.start_focus(c["minutes"])
+        elif kind == "focus_stop":
+            if self.focus:
+                self.focus = None
+                self.say_now("Focus mode off.")
         elif kind == "camera" and self.camera and hasattr(self.camera, "set_view"):
             view = (c["zoom"], c["brightness"], c["focus"])     # straight away (the Studio saves it too)
             self.camera.set_view(*view)
             self.camera_view = view
+
+    def say_now(self, text, face=None, gesture=None):
+        """Say something out of the blue (not in a conversation), with a face and a head gesture."""
+        if self.talking:
+            return False
+        audio = self.brain.speak(text)
+        if not audio:
+            return False
+        self.mood("speaking", f"(saying) {text}")
+        if face:
+            self.face.set_state(face)
+        if gesture and self.head:
+            self.head.gesture(gesture)
+        self.play(audio)
+        self.after_speaking()
+        self.face.set_state("idle")
+        return True
+
+    def start_focus(self, minutes):
+        """LESSON: focus mode (read focus.py). A background thread looks for your phone every 1.5 s
+        until the time's up, and nudges you when it's sure."""
+        from .focus import FocusSession
+        if not self.camera:
+            return self.say_now("I can't do focus mode without my camera.")
+        session = self.focus = FocusSession(minutes, time.monotonic())
+        self.face.show_prop("🎯", f"{minutes}m", seconds=6)
+        self.say_now(f"Focus time: {minutes} minutes. I'll keep an eye on your phone.", gesture="nod")
+        threading.Thread(target=self._focus_loop, args=(session,), daemon=True).start()
+
+    def _focus_loop(self, session, every=1.5):
+        while self.focus is session:
+            try:
+                seen = False
+                if not self.talking:
+                    if self.things is None:
+                        from .objects import ObjectFinder
+                        self.things = ObjectFinder()
+                    with self.things_lock:
+                        seen = any(t["label"] == "phone" for t in self.things.find(self.camera.frame()))
+                result = session.look(time.monotonic(), seen)
+                if result == "done":
+                    self.focus = None
+                    self.say_now(session.summary(), face="happy" if session.nudges == 0 else "unimpressed")
+                    return
+                if result:
+                    print(f"   (focus: phone spotted, nudge {session.nudges})", flush=True)
+                    self.say_now(result, face="unimpressed", gesture="shake")
+            except Exception as e:                       # never let it stop her listening
+                print(f"   ! focus: {e}", flush=True)
+                time.sleep(5)
+            time.sleep(every)
 
     def watch_studio(self, every=0.5, status_every=3.0):
         """Runs in a background thread: tells the brain how she is, and does what the Studio asks."""

@@ -63,3 +63,10 @@ def test_camera_commands_are_checked():
         {"kind": "camera", "zoom": 3.0, "brightness": -5, "focus": "near"}
     with pytest.raises(CommandError):
         check({"kind": "camera", "focus": "macro"})
+
+
+def test_rest_and_focus_commands():
+    assert check({"kind": "sleep"}) == {"kind": "sleep"} and check({"kind": "focus_stop"}) == {"kind": "focus_stop"}
+    assert check({"kind": "focus", "minutes": 25}) == {"kind": "focus", "minutes": 25}
+    with pytest.raises(CommandError):
+        check({"kind": "focus", "minutes": 0})

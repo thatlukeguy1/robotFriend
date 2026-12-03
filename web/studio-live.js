@@ -30,6 +30,11 @@
     powerCell.dataset.ok = s.power && /under|throttl/i.test(s.power) ? "no" : "yes";
     if (!dragging && s.pan != null) { $("live-pan").value = s.pan; $("live-tilt").value = s.tilt; showAngles(); }
     drawMeter(s.levels || [], s.talking_level, s.online);
+    const focusing = s.focus_left != null;
+    $("live-focus-state").textContent = focusing
+      ? `${Math.floor(s.focus_left / 60)}:${String(s.focus_left % 60).padStart(2, "0")} left · ${s.focus_nudges} nudge${s.focus_nudges === 1 ? "" : "s"}`
+      : "off";
+    $("live-focus-start").hidden = focusing; $("live-focus-stop").hidden = !focusing;
   }
 
   // ------------------------------------------------------------ the sound meter (the last 8 seconds)
@@ -111,6 +116,12 @@
       note("She's saying it out loud now.");
     } catch (e) { note(e.message, true); }
   });
+
+  // ------------------------------------------------------------ rest and focus
+  $("live-wake").addEventListener("click", () => command({ kind: "wake" }));
+  $("live-sleep").addEventListener("click", () => command({ kind: "sleep" }));
+  $("live-focus-start").addEventListener("click", () => command({ kind: "focus", minutes: Number($("live-focus-minutes").value) }));
+  $("live-focus-stop").addEventListener("click", () => command({ kind: "focus_stop" }));
 
   // ------------------------------------------------------------ head
   let dragging = false, sendTimer = null;

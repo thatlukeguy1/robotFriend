@@ -606,3 +606,16 @@ def test_mic_volume_and_speech_sensitivity():
     assert body.speech_level() < usual / 1.9                       # hears much quieter voices
     body.speech_sensitivity = 1
     assert body.speech_level() > usual * 1.9
+
+
+def test_the_studio_can_send_her_to_sleep():
+    from types import SimpleNamespace as Obj
+    t = [1000.0]
+    states = []
+    face = Obj(clock=lambda: t[0], sleep_after=600, awake_since=t[0], set_state=states.append,
+               someone_here=lambda: setattr(face, "awake_since", t[0]))
+    body = Body(PretendBrain(), PretendMic([QUIET]), PretendSpeaker(), PretendWake(), face=face)
+    body.do_command({"kind": "sleep"})
+    assert t[0] - face.awake_since > face.sleep_after             # dozing now
+    body.do_command({"kind": "wake"})
+    assert face.awake_since == t[0] and states[-1] == "idle"

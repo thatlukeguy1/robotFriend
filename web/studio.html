@@ -122,6 +122,7 @@
   .head-slider { display:grid; grid-template-columns: 44px 1fr 48px; gap:10px; align-items:center; font: 600 11px var(--mono); letter-spacing:.12em; color:var(--muted); }
   .head-slider output { text-align:right; color:var(--ink); }
   .cam-controls { display:grid; gap:10px; padding-top:4px; border-top:1px solid var(--line); }
+  #live-focus-minutes { font:inherit; font-size:14px; padding:7px 10px; border-radius:10px; background:#0b0e15; color:var(--ink); border:1px solid var(--line); }
   .cam-controls select { font:inherit; font-size:13px; padding:6px 8px; border-radius:8px; background:#0b0e15; color:var(--ink); border:1px solid var(--line); }
   .meter { width:100%; height:110px; border:1px solid var(--line); border-radius:10px; background:#05070b; display:block; }
   .key { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 10px; vertical-align:-1px; }
@@ -337,6 +338,20 @@
           <button type="button" id="live-say">Say it</button><button type="button" id="live-ask" class="primary">Ask her</button></div>
         <p id="live-reply"></p>
         <p class="mono-note">"Say it" speaks your words exactly. "Ask her" sends them to her brain and she says the answer.</p>
+      </section>
+      <section class="panel" aria-labelledby="live-rest-title">
+        <h2 id="live-rest-title">Rest</h2>
+        <div class="row"><button type="button" id="live-wake">Wake up</button><button type="button" id="live-sleep">Go to sleep</button></div>
+        <p class="mono-note">Asleep, she still hears her name, and talking to her wakes her.</p>
+      </section>
+      <section class="panel" aria-labelledby="live-focus-title">
+        <div class="row" style="justify-content:space-between"><h2 id="live-focus-title">Focus</h2><span class="mono-note" id="live-focus-state">off</span></div>
+        <div class="row"><select id="live-focus-minutes" aria-label="How long">
+            <option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select>
+          <button type="button" id="live-focus-start" class="primary">Start focus</button>
+          <button type="button" id="live-focus-stop" hidden>Stop</button></div>
+        <p class="mono-note">She watches for your phone and tells you to put it down (after about 3 seconds of
+          holding it, at most every 45 s). The camera's pictures stay on the Pi; she only notes "phone or no phone".</p>
       </section>
       <p id="live-note" role="status"></p>
     </div>

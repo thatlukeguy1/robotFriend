@@ -23,7 +23,7 @@ MAX_SAY = 300
 ONLINE_FOR = 15.0          # a status note older than this: she's offline (or the Pi's stopped)
 STATUS_KEYS = {"state": str, "mood": str, "wifi": (int, float), "temperature": (int, float), "power": str,
                "power_dips": int, "pan": (int, float), "tilt": (int, float), "head": str, "camera": bool, "cpu": (int, float),
-               "talking_level": int}
+               "talking_level": int, "focus_left": int, "focus_nudges": int}
 WATCHED_FOR = 5.0          # the Live tab asked for the status this recently: someone's watching
 MAX_LEVELS = 120
 
@@ -74,7 +74,12 @@ def check(command):
         if focus not in ("auto", "near", "far"):
             raise CommandError("Focus is auto, near or far.")
         return {"kind": "camera", "zoom": max(1.0, min(3.0, zoom)), "brightness": max(-5, min(5, brightness)), "focus": focus}
-    if kind in ("centre", "follow"):
+    if kind == "focus":
+        minutes = command.get("minutes", 25)
+        if not isinstance(minutes, (int, float)) or not 1 <= minutes <= 180:
+            raise CommandError("Focus for 1 to 180 minutes.")
+        return {"kind": "focus", "minutes": int(minutes)}
+    if kind in ("centre", "follow", "sleep", "wake", "focus_stop"):
         return {"kind": kind}
     raise CommandError("She doesn't know that command.")
 

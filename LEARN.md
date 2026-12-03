@@ -953,6 +953,12 @@ loud enough to be talking, grey for other sound, red for her own voice, and a da
 talking must be (`pi/bolt_body/meter.py`). Only loudness numbers leave the Pi, and only while the Live
 tab is open: then the Pi sends them every half second instead of every 3.
 
+**Rest:** Wake up / Go to sleep send her straight to her sleepy face or out of it (asleep, she still
+hears her name). **Focus:** pick 15 to 60 minutes; she watches for your phone with the object finder
+every 1.5 s and tells you to put it down once she's seen it in 2 of the last 3 looks (about 3 seconds),
+at most every 45 s, then sums up when the time's up (read `pi/bolt_body/focus.py`). Pictures stay on
+the Pi; she only notes "phone or no phone".
+
 **LESSON: the brain sits in the middle** (read `robot_friend/live.py`). Your browser only talks to the
 brain, and the brain never calls the Pi. Every 3 s the Pi hands in a status note; twice a second it
 collects any commands the page left. Every command is checked by the brain before it's queued (only
