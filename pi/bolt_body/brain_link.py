@@ -164,8 +164,9 @@ class BrainLink:
     def post_status(self, status):
         """How she is, for the Studio's live tab (see robot_friend/live.py)."""
         try:
-            return self.http.post(f"{self.url}/body/status", json=status, timeout=5, verify=self.verify).ok
-        except requests.RequestException:
+            r = self.http.post(f"{self.url}/body/status", json=status, timeout=5, verify=self.verify)
+            return "watched" if r.ok and r.json().get("watched") else r.ok
+        except (requests.RequestException, ValueError, AttributeError):
             return False
 
     def commands(self):

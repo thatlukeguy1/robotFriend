@@ -71,7 +71,10 @@ def show(state, detail=""):
 class Body:
     def __init__(self, brain, mic, speaker, wake, button_pin=None, face=None):
         from .animate import NoFace
-        self.brain, self.mic, self.speaker, self.wake = brain, mic, speaker, wake
+        from .meter import MeterMic
+        self.brain, self.speaker, self.wake = brain, speaker, wake
+        self.mic = MeterMic(mic, self)    # notes how loud each bit of sound is, for the Live tab's meter
+        self.playing = False              # is she speaking right now? (the meter marks it red)
         self.face = face or NoFace()
         self.announcements = []          # reminders waiting to be said out loud
         self.acks = []                   # "Yes?" and friends, as ready-made audio (see load_acks)
@@ -291,6 +294,7 @@ class Body:
                 status[k] = r[k]
         if head:
             status["pan"], status["tilt"] = round(head.angle["pan"], 1), round(head.angle["tilt"], 1)
+        status["talking_level"] = int(self.speech_level())
         return status
 
     def do_command(self, c):
@@ -332,12 +336,21 @@ class Body:
         """Runs in a background thread: tells the brain how she is, and does what the Studio asks."""
         from .ha_sensors import Readings
         readings = Readings(self.status)
-        last_status = 0.0
+        last_status, last_full, watched = 0.0, 0.0, False
         while True:
             try:
-                if time.monotonic() - last_status > status_every:
-                    last_status = time.monotonic()
-                    self.brain.post_status(self.live_status(readings))
+                now = time.monotonic()
+                # Every 3 s normally; every half second, with the sound meter, while someone has the
+                # Live tab open (the brain says so in its answer).
+                if now - last_status > (every if watched else status_every):
+                    last_status = now
+                    if now - last_full > status_every:
+                        last_full, status = now, self.live_status(readings)
+                    else:
+                        status = {}
+                    if watched:
+                        status["levels"] = self.mic.recent()
+                    watched = self.brain.post_status(status) == "watched"
                 for c in self.brain.commands():
                     self.do_command(c)
             except Exception as e:                       # the Studio must never stop her listening
@@ -462,6 +475,13 @@ class Body:
     def play(self, audio):
         """Play audio, with the mouth moving along to it. Returns False if someone
         said the wake word to interrupt (the sound stops straight away)."""
+        self.playing = True
+        try:
+            return self._play(audio)
+        finally:
+            self.playing = False
+
+    def _play(self, audio):
         self.face.say(audio)
         if not hasattr(self.speaker, "start"):         # e.g. saving to files when testing
             self.speaker.play(audio)

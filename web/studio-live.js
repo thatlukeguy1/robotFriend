@@ -29,13 +29,39 @@
     const powerCell = $("live-power").closest(".stat");
     powerCell.dataset.ok = s.power && /under|throttl/i.test(s.power) ? "no" : "yes";
     if (!dragging && s.pan != null) { $("live-pan").value = s.pan; $("live-tilt").value = s.tilt; showAngles(); }
+    drawMeter(s.levels || [], s.talking_level, s.online);
+  }
+
+  // ------------------------------------------------------------ the sound meter (the last 8 seconds)
+  const METER_COLOURS = { voice: "#f5a623", sound: "#6b6f78", her: "#ff7a6b" };
+  function drawMeter(levels, talking, online) {
+    const c = $("live-meter"), g = c.getContext("2d");
+    const W = c.width, H = c.height, slots = 100, gap = 2, bw = W / slots - gap;
+    g.clearRect(0, 0, W, H);
+    // loudness spans a huge range, so the height follows its logarithm (like a real meter)
+    const top = Math.log10(Math.max(4000, (talking || 300) * 6));
+    const floor = Math.log10(40);                     // a silent room sits near the bottom
+    const height = (v) => Math.max(2, (Math.log10(Math.max(v, 40)) - floor) / (top - floor) * (H - 8));
+    const shown = levels.slice(-slots);
+    shown.forEach(([v, kind], i) => {
+      const x = (slots - shown.length + i) * (bw + gap), h = Math.min(H - 4, height(v));
+      g.fillStyle = METER_COLOURS[kind] || "#888"; g.fillRect(x, H - h, bw, h);
+    });
+    if (talking) {
+      const y = H - height(talking);
+      g.strokeStyle = "#ece7dc88"; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
+    }
+    if (!shown.length) {
+      g.fillStyle = "#8e8a80"; g.font = "13px ui-monospace, monospace";
+      g.fillText(online ? "Waiting for sound…" : "She's offline.", 12, H / 2);
+    }
   }
   async function pollStatus() {
     try {
       const r = await fetch("/live/status", { cache: "no-store" });
       if (r.ok) showStatus(await r.json());
     } catch (e) { /* the next try will do */ }
-    if (active) statusTimer = setTimeout(pollStatus, 2000);
+    if (active) statusTimer = setTimeout(pollStatus, 600);    // often enough for the sound meter
   }
 
   // ------------------------------------------------------------ commands

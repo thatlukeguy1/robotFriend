@@ -582,3 +582,14 @@ def test_the_studio_can_make_her_say_something_and_point_her_head():
     played = len(speaker.played)
     body.do_command({"kind": "say", "text": "Not now"})
     assert len(speaker.played) == played
+
+
+def test_the_meter_notes_loudness_and_passes_the_sound_on():
+    brain = PretendBrain()
+    mic = PretendMic([QUIET, LOUD, LOUD])
+    body = Body(brain, mic, PretendSpeaker(), PretendWake())
+    assert body.mic.read() == QUIET and body.mic.read() == LOUD   # the sound itself, unchanged
+    body.playing = True
+    body.mic.read()
+    kinds = [k for _, k in body.mic.recent()]
+    assert kinds == ["sound", "voice", "her"]

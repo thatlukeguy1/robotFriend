@@ -22,7 +22,10 @@ FACE_NAME = re.compile(r"^[a-z][a-z_]{0,29}$")
 MAX_SAY = 300
 ONLINE_FOR = 15.0          # a status note older than this: she's offline (or the Pi's stopped)
 STATUS_KEYS = {"state": str, "mood": str, "wifi": (int, float), "temperature": (int, float), "power": str,
-               "power_dips": int, "pan": (int, float), "tilt": (int, float), "head": str, "camera": bool, "cpu": (int, float)}
+               "power_dips": int, "pan": (int, float), "tilt": (int, float), "head": str, "camera": bool, "cpu": (int, float),
+               "talking_level": int}
+WATCHED_FOR = 5.0          # the Live tab asked for the status this recently: someone's watching
+MAX_LEVELS = 120
 
 
 class CommandError(ValueError):
@@ -71,11 +74,22 @@ class LiveDesk:
     def __init__(self, clock=time.monotonic, keep=20):
         self.clock = clock
         self._status, self._when = {}, None
+        self._levels, self._watched = [], None
         self._commands = deque(maxlen=keep)    # a backlog can't grow forever if the Pi's away
         self._lock = threading.Lock()
 
     # the Pi's side
     def report(self, status):
+        """The Pi's note. A short one (just the sound levels) keeps the rest of the last full note.
+        Returns True if someone's watching the Live tab (so the Pi sends levels more often)."""
+        levels = (status or {}).get("levels")
+        if isinstance(levels, list):
+            clean = [[int(l), k] for l, k in (x for x in levels[-MAX_LEVELS:] if isinstance(x, list) and len(x) == 2)
+                     if isinstance(l, (int, float)) and k in ("voice", "sound", "her")]
+            with self._lock:
+                self._levels, self._when = clean, self.clock()
+        if set(status or {}) <= {"levels"}:
+            return self.watched()
         tidy = {}
         for k, kinds in STATUS_KEYS.items():
             v = (status or {}).get(k)
@@ -83,6 +97,10 @@ class LiveDesk:
                 tidy[k] = v[:40] if isinstance(v, str) else v
         with self._lock:
             self._status, self._when = tidy, self.clock()
+        return self.watched()
+
+    def watched(self):
+        return self._watched is not None and self.clock() - self._watched < WATCHED_FOR
 
     def take(self):
         with self._lock:
@@ -93,9 +111,10 @@ class LiveDesk:
     # the page's side
     def status(self):
         with self._lock:
+            self._watched = self.clock()                 # the Live tab is open: ask the Pi for the meter
             age = None if self._when is None else self.clock() - self._when
             return {"online": age is not None and age < ONLINE_FOR,
-                    "seconds_ago": None if age is None else round(age, 1), **self._status}
+                    "seconds_ago": None if age is None else round(age, 1), **self._status, "levels": self._levels}
 
     def push(self, command):
         tidy = check(command)

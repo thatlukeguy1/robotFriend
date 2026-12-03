@@ -948,7 +948,10 @@ CPU temperature, power and dips, where her head points), her camera's view with 
 you press Start watching, and her screen shows 📷 meanwhile), a tile for each face to show it for
 5 seconds, **Say it** (she speaks your words) and **Ask her** (her brain answers, and she says it out
 loud with the right face and gesture), and sliders to point her head (back to her moods after 20 s),
-with Centre and Follow my face.
+with Centre and Follow my face. **She hears** is a sound meter of the last 8 seconds: gold where it was
+loud enough to be talking, grey for other sound, red for her own voice, and a dashed line at how loud
+talking must be (`pi/bolt_body/meter.py`). Only loudness numbers leave the Pi, and only while the Live
+tab is open: then the Pi sends them every half second instead of every 3.
 
 **LESSON: the brain sits in the middle** (read `robot_friend/live.py`). Your browser only talks to the
 brain, and the brain never calls the Pi. Every 3 s the Pi hands in a status note; twice a second it

@@ -660,8 +660,8 @@ def create_app(brain, notifications, ears=None, mouth=None, designs=None, securi
     @app.post("/body/status")
     def body_status():
         """The Pi hands in how she is, every few seconds."""
-        live.report(request.get_json(silent=True) or {})
-        return jsonify(status="thanks")
+        watched = live.report(request.get_json(silent=True) or {})
+        return jsonify(status="thanks", watched=watched)
 
     @app.get("/body/commands")
     def body_commands():

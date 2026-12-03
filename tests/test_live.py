@@ -44,3 +44,15 @@ def test_the_endpoints(tmp_path):
     client.post("/body/status", json={"state": "awake", "mood": "idle"})
     s = client.get("/live/status").get_json()
     assert s["online"] and s["mood"] == "idle"
+
+
+def test_the_sound_meter_only_flows_while_someone_watches():
+    t = [100.0]
+    desk = LiveDesk(clock=lambda: t[0])
+    assert desk.report({"state": "awake"}) is False               # nobody's on the Live tab
+    desk.status()                                                  # the Live tab asks...
+    assert desk.report({"levels": [[500, "voice"], [80, "sound"], [9, "shout"]]}) is True
+    s = desk.status()
+    assert s["levels"] == [[500, "voice"], [80, "sound"]] and s["state"] == "awake"   # bad kinds dropped, rest kept
+    t[0] += 10
+    assert desk.report({"levels": []}) is False                   # tab closed a while ago
