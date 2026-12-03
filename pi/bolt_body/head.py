@@ -37,7 +37,7 @@ import time
 # so "puzzled" and "thinking" use a turn plus a nod instead of a sideways tilt.
 POSES = {
     "idle":        (0, 0, 0.0, 0),
-    "listening":   (0, 4, 1.5, 3.2),     # looks up a little, tiny slow nods: "I'm following"
+    "listening":   (0, 4, 4.0, 2.6),     # looks up a little, tiny slow nods: "I'm following"
     "thinking":    (14, 8, 0.0, 0),      # up and away: the "hmm" look
     "speaking":    (0, 2, 0.0, 0),       # plus bobs from her voice (see target())
     "happy":       (0, 5, 0.0, 0),
@@ -54,7 +54,7 @@ POSES = {
 GESTURES = {
     "happy": [(0.0, 0), (0.15, 5), (0.3, 0), (0.45, 5), (0.6, 0)],        # a quick double bob
     "surprised": [(0.0, 0), (0.12, 5), (0.5, 0)],                         # a little jump back
-    "listening": [(0.0, 0), (0.2, 3), (0.6, 0)],                          # "yes?" lift
+    "listening": [(0.0, 0), (0.2, 5), (0.6, 0)],                          # "yes?" lift
 }
 FOLLOW_EYES = 0.4        # how much of an eye glance the head follows...
 FOLLOW_LAG = 0.35        # ...this many seconds later
