@@ -954,7 +954,12 @@ mood the face already shows gets a matching head movement.
   the Pi as a "gesture" event, and the head shakes or nods on top of her pose. They don't change her
   face, so a reply has its mood cue as well.
 
-Not yet: the reminder look-around, and turning towards whoever is speaking.
+* **The look-around:** when she announces something (a reminder, a timer, a Home Assistant
+  message), her head lifts, looks one way, then the other, then comes back to the middle, while
+  the chime plays: "excuse me!". It's a list of keyframes (`KEYFRAMES` in `head.py`), so it's easy
+  to reshape.
+
+Not yet: turning towards whoever is speaking.
 
 **Later, with the camera (and maybe the second mic):** turning towards whoever is
 speaking. The camera can find a face; two microphones a few centimetres apart can tell

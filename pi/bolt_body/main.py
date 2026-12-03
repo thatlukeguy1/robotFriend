@@ -518,6 +518,8 @@ class Body:
         if isinstance(show, list) and len(show) == 2:
             self.face.show_prop(str(show[0])[:16], str(show[1])[:8])    # e.g. the weather in a morning brief
         self.mood("speaking", f"(saying) {text}")
+        if getattr(self, "head", None):
+            self.head.gesture("lookaround")             # "excuse me!": a lift and a look about (head.py)
         self.speaker.play(chime((523, 659, 784)))  # a little rising tune: a reminder
         audio = self.brain.speak(text)
         if audio and not self.play(audio):

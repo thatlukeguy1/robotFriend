@@ -58,6 +58,11 @@ GESTURES = {
 }
 # a gesture Claude asks for ([shake] / [nod]): which servo, how far each way, swings, seconds for the lot
 MOTIONS = {"shake": ("pan", 12.0, 2, 1.3), "nod": ("tilt", 6.0, 2, 1.0)}
+# longer gestures as keyframes: (seconds, extra pan, extra tilt), eased between
+KEYFRAMES = {
+    # a reminder or message: "excuse me!" A lift, a look one way then the other, then back to you
+    "lookaround": [(0.0, 0, 0), (0.4, 0, 7), (1.1, -20, 7), (1.9, 20, 7), (2.6, 0, 4), (3.0, 0, 0)],
+}
 FOLLOW_EYES = 0.4        # how much of an eye glance the head follows...
 FOLLOW_LAG = 0.35        # ...this many seconds later
 GLANCE_DEGREES = 30      # an eye glance all the way to the side = this many degrees of head turn
@@ -85,7 +90,7 @@ class HeadMover:
 
     def gesture(self, name):
         """Shake "no" or nod "yes" (from a [shake] / [nod] in her reply), on top of her pose."""
-        if name in MOTIONS:
+        if name in MOTIONS or name in KEYFRAMES:
             self.motion = (name, self.clock())
 
     # ------------------------------------------------ what the head should be doing
@@ -123,12 +128,25 @@ class HeadMover:
         pose = {"pan": pan, "tilt": tilt}
         if self.motion:
             name, started = self.motion
-            axis, size, swings, seconds = MOTIONS[name]
-            k = (t - started) / seconds
-            if k >= 1:
-                self.motion = None
-            else:   # swings that start and end gently (a sine, faded in and out)
-                pose[axis] += size * math.sin(k * swings * 2 * math.pi) * math.sin(k * math.pi)
+            since = t - started
+            if name in KEYFRAMES:
+                frames = KEYFRAMES[name]
+                if since >= frames[-1][0]:
+                    self.motion = None
+                for (t0, p0, a0), (t1, p1, a1) in zip(frames, frames[1:]):
+                    if t0 <= since < t1:
+                        k = (since - t0) / (t1 - t0)
+                        k = k * k * (3 - 2 * k)
+                        pose["pan"] += p0 + (p1 - p0) * k
+                        pose["tilt"] += a0 + (a1 - a0) * k
+                        break
+            else:
+                axis, size, swings, seconds = MOTIONS[name]
+                k = since / seconds
+                if k >= 1:
+                    self.motion = None
+                else:   # swings that start and end gently (a sine, faded in and out)
+                    pose[axis] += size * math.sin(k * swings * 2 * math.pi) * math.sin(k * math.pi)
         return {k: v * self.size for k, v in pose.items()}
 
     # ------------------------------------------------ moving there, gently

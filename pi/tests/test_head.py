@@ -147,3 +147,20 @@ def test_a_nod_uses_the_tilt_and_unknown_gestures_are_ignored():
         mover.step()
         tilts.append(mover.angle["tilt"])
     assert max(tilts) > 2 and abs(mover.angle["pan"]) < 0.5
+
+
+def test_a_reminder_looks_one_way_then_the_other_then_back():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 1)
+    mover.gesture("lookaround")
+    pans, tilts = [], []
+    for _ in range(int(3.2 * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+        pans.append(mover.angle["pan"])
+        tilts.append(mover.angle["tilt"])
+    left, right = pans.index(min(pans)), pans.index(max(pans))
+    assert min(pans) < -12 and max(pans) > 12 and left < right     # one way, then the other
+    assert max(tilts) > 4                                          # with a lift
+    run(mover, clock, 1.5)
+    assert abs(mover.angle["pan"]) < 0.5 and abs(mover.angle["tilt"]) < 0.5
