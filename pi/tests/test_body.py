@@ -619,3 +619,14 @@ def test_the_studio_can_send_her_to_sleep():
     assert t[0] - face.awake_since > face.sleep_after             # dozing now
     body.do_command({"kind": "wake"})
     assert face.awake_since == t[0] and states[-1] == "idle"
+
+
+def test_the_dance_tune_is_a_short_wav_in_time_with_the_dance():
+    import io, wave
+    from bolt_body.music import BEAT, LENGTH_BEATS, dance_tune, freq
+    from bolt_body.head import KEYFRAMES
+    assert round(freq("A4")) == 440 and round(freq("C5")) == 523
+    with wave.open(io.BytesIO(dance_tune()), "rb") as w:
+        seconds = w.getnframes() / w.getframerate()
+    assert abs(seconds - BEAT * LENGTH_BEATS) < 0.05
+    assert abs(KEYFRAMES["dance"][-1][0] - seconds) < 0.3          # the head finishes with the tune

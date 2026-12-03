@@ -344,10 +344,17 @@ class Body:
             self.head.hold(0, 0, seconds=5)
         elif kind == "follow":
             self.follow_until = time.monotonic() + 30
-        elif kind == "dance" and self.head and not self.talking:
+        elif kind == "dance" and not self.talking:
+            from .music import dance_tune
+            if not hasattr(self, "_tune"):
+                self._tune = dance_tune()               # made once, then kept
             self.face.set_state("happy")
-            self.head.gesture("dance")
-            threading.Timer(7.5, lambda: getattr(self.face, "state", "") == "happy" and self.face.set_state("idle")).start()
+            if self.head:
+                self.head.gesture("dance")              # the head and the tune start together, on the same beat
+            self.play(self._tune)
+            self.after_speaking()
+            if getattr(self.face, "state", "") == "happy":
+                self.face.set_state("idle")
         elif kind == "sleep":
             if not self.talking and hasattr(self.face, "clock"):   # her sleepy face, as if nobody had talked for ages
                 self.face.set_state("idle")
