@@ -72,6 +72,7 @@ def groggy_blink(since):
         if 0 <= k < 1:
             shut = max(shut, k * 2 if k < 0.5 else 2 - k * 2)
     return shut
+CLOCK_FONT = os.environ.get("CLOCK_FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 EMOJI_FONT = os.environ.get("EMOJI_FONT", "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
 _emoji_cache = {}
 
@@ -143,10 +144,16 @@ def sleep_screen(img, now, weather, ink, show="both", hours="24"):
         clock = f"{now.hour % 12 or 12}:{now.minute:02d}"
     else:
         clock = f"{now.hour:02d}:{now.minute:02d}"
-    draw.text((W / 2, H * 0.2), clock, fill=dim, font=font(round(H * 0.2)), anchor="mm")
+    size = round(H * 0.27)
+    try:                                                    # bold, if the Pi has DejaVu (it usually does)
+        big = ImageFont.truetype(CLOCK_FONT, size)
+        draw.text((W / 2, H * 0.18), clock, fill=dim, font=big, anchor="mm")
+    except OSError:                                         # no such font: thicken the plain one instead
+        draw.text((W / 2, H * 0.18), clock, fill=dim, font=font(size), anchor="mm", stroke_width=max(1, size // 20),
+                  stroke_fill=dim)
     if show == "both" and weather and weather.get("emoji"):        # under the clock, above her closed eyes
         size = round(H * 0.11)
-        x, y = W / 2 - (size * 0.75 if weather.get("temp") is not None else 0), H * 0.4
+        x, y = W / 2 - (size * 0.75 if weather.get("temp") is not None else 0), H * 0.42
         try:
             pic = _emoji_picture(weather["emoji"], size)
             img.paste(pic, (round(x - pic.width / 2), round(y - pic.height / 2)), pic)
