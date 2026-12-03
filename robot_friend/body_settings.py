@@ -55,6 +55,8 @@ CHOICES = {
                     {"on": "On", "off": "Off"}, "on"),
     "camera_wakes": ("Camera: turn her screen on when she sees someone (checked on the Pi; no pictures leave it)",
                      {"on": "On", "off": "Off"}, "on"),
+    "sleep_screen": ("Her sleep screen", {"both": "Clock and weather", "clock": "Clock only", "off": "Nothing (just her face)"}, "both"),
+    "clock_format": ("Clock", {"24": "24-hour (14:05)", "12": "12-hour (2:05)"}, "24"),
     "camera_focus": ("Camera focus", {"auto": "Automatic (follows what's in front)", "near": "Fixed: close, at the desk",
                                       "far": "Fixed: across the room"}, "auto"),
     "head_moves": ("Head movement: her neck moves with her moods", {"on": "On", "off": "Off (head stays still, facing forward)"}, "on"),
@@ -85,7 +87,7 @@ GROUPS = [
     ("Hearing her name", ["wake_threshold", "wake_frames", "interrupt_threshold", "echo_cancel"]),
     ("Microphone", ["mic_gain", "speech_sensitivity"]),
     ("Listening to you", ["listen_seconds", "follow_up_seconds"]),
-    ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds"]),
+    ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds", "sleep_screen", "clock_format"]),
     ("Touch screen", ["touch_min_ms", "touch_hold_seconds"]),
     ("Camera", ["camera_wakes", "motion_sensitivity", "camera_zoom", "camera_brightness", "camera_focus"]),
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
@@ -124,6 +126,9 @@ NAMES = {
     "phone_sensitivity": ("Phone sensitivity", "How sure she must be it's a phone before it counts (she still needs "
                           "to see it in 2 of 3 looks). Higher = catches phones held low or tilted, but a remote or "
                           "a wallet may fool her. 7 = 30% sure; each step is 5% either way. Also on the Live tab."),
+    "sleep_screen": ("Sleep screen", "While she dozes: the time above her closed eyes, and the weather (from Home "
+                     "Assistant) below them."),
+    "clock_format": ("Clock", "24-hour or 12-hour."),
     "camera_zoom": ("Zoom", "Zooms into the middle of her view (1 = all of it). Turning to face you allows for it."),
     "camera_brightness": ("Brightness", "Lighter or darker than her automatic setting (0 = automatic). For a dim room "
                           "or a bright window behind you."),

@@ -29,7 +29,7 @@ import threading
 import time
 import traceback
 import wave
-from datetime import date
+from datetime import date, datetime
 
 from .face import draw_face, load_config, params_for
 
@@ -124,6 +124,38 @@ def draw_prop(img, emoji, text, ink):
         ImageDraw.Draw(img).text((cx, cy + size * 0.5 + H * 0.07), text, fill=ink, font=font, anchor="mm")
 
 
+def sleep_screen(img, now, weather, ink, show="both", hours="24"):
+    """LESSON: a bedside clock. While she dozes, the time sits quietly above her closed eyes, and the
+    weather (an emoji and the temperature, from Home Assistant through her brain) under the clock,
+    out of the way of the snow and the props. Dimmed: it's a sleep screen, not a torch."""
+    from PIL import ImageColor, ImageDraw, ImageFont
+    W, H = img.size
+    r, g, b = ImageColor.getrgb(ink)
+    dim = (r * 6 // 10, g * 6 // 10, b * 6 // 10)
+    draw = ImageDraw.Draw(img)
+
+    def font(size):
+        try:
+            return ImageFont.load_default(size=size)
+        except TypeError:                                   # an older Pillow
+            return ImageFont.load_default()
+    if hours == "12":
+        clock = f"{now.hour % 12 or 12}:{now.minute:02d}"
+    else:
+        clock = f"{now.hour:02d}:{now.minute:02d}"
+    draw.text((W / 2, H * 0.2), clock, fill=dim, font=font(round(H * 0.2)), anchor="mm")
+    if show == "both" and weather and weather.get("emoji"):        # under the clock, above her closed eyes
+        size = round(H * 0.11)
+        x, y = W / 2 - (size * 0.75 if weather.get("temp") is not None else 0), H * 0.4
+        try:
+            pic = _emoji_picture(weather["emoji"], size)
+            img.paste(pic, (round(x - pic.width / 2), round(y - pic.height / 2)), pic)
+        except Exception:
+            pass
+        if weather.get("temp") is not None:
+            draw.text((x + size * 0.75, y), f"{weather['temp']}°", fill=dim, font=font(round(H * 0.085)), anchor="lm")
+
+
 def timer_line(img, left, ink, urgent=False, time=0.0, width=4):
     """LESSON: a progress bar that goes round the EDGE of the screen. It starts full (all
     the way round) and shrinks back towards the top middle as the timer runs down, so you
@@ -213,7 +245,9 @@ class FaceAnimator:
         self.picture = None              # (picture, until when) a camera picture from Home Assistant
         self.prop = None                 # (emoji, text, until when) something she's "holding up"
         self.timers = []                 # [(ends at, length in seconds)] from the brain, soonest first
-        self.hat, self.hat_mode = 0.0, "off"   # the Christmas hat: how far on it is (eased), and on/off/auto
+        self.hat, self.hat_mode = 0.0, "off"
+        self.weather = None                  # {"emoji", "temp"} for the sleep screen (from the brain)
+        self.sleep_screen, self.clock_hours = "both", "24"   # Studio: what the sleep screen shows   # the Christmas hat: how far on it is (eased), and on/off/auto
         self.today = date.today
         self.now = {s: dict(params_for(self.config, "idle", s)) for s in ("left", "right")}
         t = self.clock()
@@ -378,6 +412,8 @@ class FaceAnimator:
         img = draw_face(shown, self.config, blink, bob, level, size=(self.screen.width, self.screen.height), smooth=2,
                         time=t, hat=self.hat)
         ink = self.config["colors"].get("mouth", "#7fdcff")
+        if mood == "sleeping" and self.sleep_screen != "off":
+            sleep_screen(img, datetime.now(), self.weather, ink, self.sleep_screen, self.clock_hours)
         while self.timers and self.timers[0][0] <= t - 1:
             self.timers.pop(0)                   # finished (the brain announces it)
         if self.timers:

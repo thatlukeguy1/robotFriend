@@ -157,7 +157,8 @@ class BrainLink:
         try:
             r = self.http.get(f"{self.url}/notifications", params={"after": after}, timeout=5, verify=self.verify)
             data = r.json() if r.ok else None
-            return {"boot": data.get("boot"), "items": data["notifications"], "timers": data.get("timers", [])} if data else None
+            return {"boot": data.get("boot"), "items": data["notifications"], "timers": data.get("timers", []),
+                    "weather": data.get("weather")} if data else None
         except (requests.RequestException, ValueError, KeyError, AttributeError):
             return None
 

@@ -245,3 +245,17 @@ def test_a_stopped_riley_has_a_dark_screen():
     face.blank()
     assert face.screen.powered == [False] and face.screen_on is False
     NoFace().blank()                                       # no screen: nothing to do, no error
+
+
+def test_the_sleep_screen_draws_the_time_and_weather():
+    from datetime import datetime
+    from PIL import Image
+    from bolt_body.animate import sleep_screen
+    blank = Image.new("RGB", (320, 240), "black")
+    img = blank.copy()
+    sleep_screen(img, datetime(2026, 12, 3, 22, 47), {"emoji": "🌧️", "temp": 6}, "#7fdcff", "both", "12")
+    assert img.getbbox() is not None                              # something was drawn
+    top = img.crop((0, 0, 320, 80))
+    assert top.getbbox() is not None                              # the clock, at the top
+    eyes = img.crop((0, 140, 320, 200))
+    assert eyes.getbbox() is None                                 # nothing over her closed eyes

@@ -517,7 +517,9 @@ class Body:
                 self.camera_view = view
             except Exception as e:                     # an odd camera must never stop her settings
                 print(f"   ! camera settings: {e}", flush=True)
-        self.face.hat_mode = s.get("christmas_hat", "off")   # 🎅 on, off or auto (the face checks the date)
+        self.face.hat_mode = s.get("christmas_hat", "off")
+        self.face.sleep_screen = s.get("sleep_screen", "both")
+        self.face.clock_hours = s.get("clock_format", "24")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:
             print(f"   ({self.load_acks(s['replies'])} wake-word replies ready)", flush=True)
         if s.get("sleepy_replies") is not None and s["sleepy_replies"] != self.sleepy_phrases:
@@ -783,6 +785,7 @@ class Body:
         if answer is None:
             return                                      # couldn't ask: try again next time
         self.face.set_timers(answer.get("timers", []))   # the line round her screen
+        self.face.weather = answer.get("weather")         # for her sleep screen
         if place.get("boot") is None:
             # The first answer: skip anything from before Riley's body started.
             place["boot"] = answer["boot"]

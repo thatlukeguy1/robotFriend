@@ -86,7 +86,7 @@ from robot_friend.reminders import ReminderStore
 from robot_friend.timers import TimerStore
 from robot_friend.presence import PresenceBook
 from robot_friend.sentences import sentences
-from robot_friend.stage import split_cues, without_cues
+from robot_friend.stage import WEATHER_EMOJI, split_cues, without_cues
 from robot_friend.security import Security
 from robot_friend import voice
 
@@ -699,12 +699,30 @@ def create_app(brain, notifications, ears=None, mouth=None, designs=None, securi
                 pass
         return jsonify(reply=words, mood=mood)
 
+    weather_cache = {"at": -1e9, "value": None}
+
+    def weather_now():
+        """For her sleep screen: {"emoji", "temp"} from Home Assistant, asked at most every 10 minutes."""
+        if time.monotonic() - weather_cache["at"] < 600:
+            return weather_cache["value"]
+        weather_cache["at"] = time.monotonic()
+        try:
+            w = brain.home.weather_today() if brain.home and brain.home.enabled else None
+            emoji = WEATHER_EMOJI.get(str((w or {}).get("now", "")))
+            temp = (w or {}).get("temperature")
+            weather_cache["value"] = ({"emoji": emoji, "temp": round(temp) if isinstance(temp, (int, float)) else None}
+                                      if emoji else None)
+        except Exception:                                 # Home Assistant away: the clock still shows
+            weather_cache["value"] = None
+        return weather_cache["value"]
+
     @app.get("/notifications")
     def get_notifications():
         last_seen = request.args.get("after", default=0, type=int)
         # The timers running now ride along too, so the Pi can show how long each has left.
         running = brain.timers.list() if getattr(brain, "timers", None) else []
-        return jsonify(notifications=notifications.after(last_seen), boot=notifications.boot, timers=running)
+        return jsonify(notifications=notifications.after(last_seen), boot=notifications.boot, timers=running,
+                       weather=weather_now())
 
     return app
 
