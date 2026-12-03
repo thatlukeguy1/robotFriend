@@ -58,6 +58,7 @@ INTERRUPT_SURE = 0.9     # while talking, the wake word must be THIS sure to int
 INTERRUPT_IN_A_ROW = 2   # ...and heard this many checks in a row (her own voice reaches the mic too)
 MAX_FOLLOW_UPS = 5        # questions in a row she'll wait for answers to, before needing her name again
 QUIETEST_SPEECH = 120
+PHONE_SURE = 0.3           # focus mode: how sure the object finder must be that it's a phone
 
 FACE_FOR = {"sleeping": "idle", "listening": "listening", "thinking": "thinking", "speaking": "speaking"}
 
@@ -391,8 +392,13 @@ class Body:
                     if self.things is None:
                         from .objects import ObjectFinder
                         self.things = ObjectFinder()
-                    with self.things_lock:
-                        seen = any(t["label"] == "phone" for t in self.things.find(self.camera.frame()))
+                    with self.things_lock:                # phones score low (small, tilted): 2 of 3 looks keeps it honest
+                        phones = [t["score"] for t in self.things.find(self.camera.frame(), sure=PHONE_SURE)
+                                  if t["label"] == "phone"]
+                    seen = bool(phones)
+                    if phones and time.monotonic() - getattr(self, "_phone_logged", 0) > 5:
+                        self._phone_logged = time.monotonic()
+                        print(f"   (focus: phone {max(phones):.0%} sure)", flush=True)
                 result = session.look(time.monotonic(), seen)
                 if result == "done":
                     self.focus = None
