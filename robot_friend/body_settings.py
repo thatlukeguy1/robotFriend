@@ -38,6 +38,7 @@ NUMBERS = {
     "mic_gain": ("Microphone volume (%): boosts or quietens everything she hears", 50, 400, 25, 100),
     "speech_sensitivity": ("How quiet talking can be and still count (higher = hears quieter voices)", 1, 10, 1, 5),
     "camera_zoom": ("Camera zoom (1 = the whole view)", 1, 3, 0.25, 1),
+    "phone_sensitivity": ("Focus mode: how easily she spots a phone (higher = spots more, but more mistakes)", 1, 10, 1, 7),
     "camera_brightness": ("Camera brightness (0 = automatic)", -5, 5, 1, 0),
 }
 # name: (label, {value: what the Studio shows}, default). Pick-one-of settings.
@@ -89,6 +90,7 @@ GROUPS = [
     ("Camera", ["camera_wakes", "motion_sensitivity", "camera_zoom", "camera_brightness", "camera_focus"]),
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
     ("Quiet hours", ["quiet_hours", "quiet_from", "quiet_until"]),
+    ("Focus mode", ["phone_sensitivity"]),
     ("Extras", ["christmas_hat"]),
     # the Studio's MOVEMENT tab (her head): a third item says which tab a group goes on
     ("Overall", ["head_moves", "head_size"], "movement"),
@@ -119,6 +121,9 @@ NAMES = {
     "speech_sensitivity": ("Hears quieter voices", "How far above the room's background your voice must be to count as "
                            "talking (the dashed line on the Live tab's meter). Higher = notices quieter voices, but "
                            "also more noises. 5 = as she came."),
+    "phone_sensitivity": ("Phone sensitivity", "How sure she must be it's a phone before it counts (she still needs "
+                          "to see it in 2 of 3 looks). Higher = catches phones held low or tilted, but a remote or "
+                          "a wallet may fool her. 7 = 30% sure; each step is 5% either way. Also on the Live tab."),
     "camera_zoom": ("Zoom", "Zooms into the middle of her view (1 = all of it). Turning to face you allows for it."),
     "camera_brightness": ("Brightness", "Lighter or darker than her automatic setting (0 = automatic). For a dim room "
                           "or a bright window behind you."),

@@ -70,3 +70,9 @@ def test_rest_and_focus_commands():
     assert check({"kind": "focus", "minutes": 25}) == {"kind": "focus", "minutes": 25}
     with pytest.raises(CommandError):
         check({"kind": "focus", "minutes": 0})
+
+
+def test_phone_sensitivity_command():
+    assert check({"kind": "phone", "sensitivity": 9}) == {"kind": "phone", "sensitivity": 9}
+    with pytest.raises(CommandError):
+        check({"kind": "phone", "sensitivity": 11})

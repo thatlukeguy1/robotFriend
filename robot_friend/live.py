@@ -74,6 +74,11 @@ def check(command):
         if focus not in ("auto", "near", "far"):
             raise CommandError("Focus is auto, near or far.")
         return {"kind": "camera", "zoom": max(1.0, min(3.0, zoom)), "brightness": max(-5, min(5, brightness)), "focus": focus}
+    if kind == "phone":
+        level = command.get("sensitivity", 7)
+        if not isinstance(level, (int, float)) or not 1 <= level <= 10:
+            raise CommandError("Phone sensitivity is 1 to 10.")
+        return {"kind": "phone", "sensitivity": int(level)}
     if kind == "focus":
         minutes = command.get("minutes", 25)
         if not isinstance(minutes, (int, float)) or not 1 <= minutes <= 180:
@@ -133,7 +138,7 @@ class LiveDesk:
     def push(self, command):
         tidy = check(command)
         with self._lock:
-            if tidy["kind"] in ("head", "camera"):   # dragging a slider: only the newest one matters
+            if tidy["kind"] in ("head", "camera", "phone"):   # dragging a slider: only the newest one matters
                 self._commands = deque((c for c in self._commands if c["kind"] != tidy["kind"]), maxlen=self._commands.maxlen)
             self._commands.append(tidy)
         return tidy

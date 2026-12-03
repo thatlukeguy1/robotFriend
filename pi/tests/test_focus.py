@@ -27,3 +27,8 @@ def test_the_end_and_the_summary():
     s = FocusSession(1, now=0)
     assert s.look(61, False) == "done"
     assert "didn't touch your phone" in s.summary() and s.left(70) == 0
+
+
+def test_phone_sensitivity_sets_how_sure_she_must_be():
+    from bolt_body.main import phone_sure
+    assert phone_sure(7) == 0.3 and phone_sure(10) == 0.15 and phone_sure(1) == 0.6

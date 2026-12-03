@@ -350,6 +350,10 @@
             <option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select>
           <button type="button" id="live-focus-start" class="primary">Start focus</button>
           <button type="button" id="live-focus-stop" hidden>Stop</button></div>
+        <label class="head-slider">PHONE <input type="range" id="live-phone" min="1" max="10" step="1" value="7"
+          aria-describedby="live-phone-hint"><output id="live-phone-out">7</output></label>
+        <p class="mono-note" id="live-phone-hint">Phone sensitivity: higher catches phones held low or tilted, lower ignores
+          lookalikes (a remote, a wallet). Changes straight away, and is saved.</p>
         <p class="mono-note">She watches for your phone and tells you to put it down (after about 3 seconds of
           holding it, at most every 45 s). The camera's pictures stay on the Pi; she only notes "phone or no phone".</p>
       </section>

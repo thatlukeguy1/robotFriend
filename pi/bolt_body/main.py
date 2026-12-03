@@ -58,7 +58,12 @@ INTERRUPT_SURE = 0.9     # while talking, the wake word must be THIS sure to int
 INTERRUPT_IN_A_ROW = 2   # ...and heard this many checks in a row (her own voice reaches the mic too)
 MAX_FOLLOW_UPS = 5        # questions in a row she'll wait for answers to, before needing her name again
 QUIETEST_SPEECH = 120
-PHONE_SURE = 0.3           # focus mode: how sure the object finder must be that it's a phone
+PHONE_SURE = 0.3           # focus mode: how sure the object finder must be that it's a phone (sensitivity 7)
+
+
+def phone_sure(sensitivity):
+    """Studio "phone sensitivity" 1..10 -> how sure the object finder must be: 7 = 30%, 5% a step."""
+    return round(max(0.15, min(0.6, 0.65 - 0.05 * sensitivity)), 2)
 
 FACE_FOR = {"sleeping": "idle", "listening": "listening", "thinking": "thinking", "speaking": "speaking"}
 
@@ -104,6 +109,7 @@ class Body:
         self.camera_hfov = float(os.environ.get("CAMERA_HFOV", "66"))   # Camera Module 3: 66; the Wide: 102
         self.follow_flip = os.environ.get("HEAD_FOLLOW_REVERSE", "0") in ("1", "yes", "true")
         self.focus = None                  # a focus session in progress (focus.py)
+        self.phone_sure = PHONE_SURE       # Studio: phone sensitivity
         self.things_lock = threading.Lock()  # the object finder: the 📷 view and focus mode take turns
         self.follow_until = 0.0            # the Studio's "Follow my face": follow even when not talking, until then
         from .echo import EchoCanceller
@@ -347,6 +353,8 @@ class Body:
             self.face.set_state("idle")
         elif kind == "focus":
             self.start_focus(c["minutes"])
+        elif kind == "phone":
+            self.phone_sure = phone_sure(c["sensitivity"])   # straight away (the Studio saves it too)
         elif kind == "focus_stop":
             if self.focus:
                 self.focus = None
@@ -393,7 +401,7 @@ class Body:
                         from .objects import ObjectFinder
                         self.things = ObjectFinder()
                     with self.things_lock:                # phones score low (small, tilted): 2 of 3 looks keeps it honest
-                        phones = [t["score"] for t in self.things.find(self.camera.frame(), sure=PHONE_SURE)
+                        phones = [t["score"] for t in self.things.find(self.camera.frame(), sure=self.phone_sure)
                                   if t["label"] == "phone"]
                     seen = bool(phones)
                     if phones and time.monotonic() - getattr(self, "_phone_logged", 0) > 5:
@@ -490,6 +498,7 @@ class Body:
         self.motion.sensitivity = s.get("motion_sensitivity", 5)
         self.mic.gain = s.get("mic_gain", 100) / 100
         self.speech_sensitivity = s.get("speech_sensitivity", 5)
+        self.phone_sure = phone_sure(s.get("phone_sensitivity", 7))
         view = (s.get("camera_zoom", 1), s.get("camera_brightness", 0), s.get("camera_focus", "auto"))
         if self.camera and hasattr(self.camera, "set_view") and view != getattr(self, "camera_view", None):
             try:

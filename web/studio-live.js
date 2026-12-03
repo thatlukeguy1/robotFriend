@@ -122,6 +122,21 @@
   $("live-sleep").addEventListener("click", () => command({ kind: "sleep" }));
   $("live-focus-start").addEventListener("click", () => command({ kind: "focus", minutes: Number($("live-focus-minutes").value) }));
   $("live-focus-stop").addEventListener("click", () => command({ kind: "focus_stop" }));
+  let phoneTimer = null;
+  $("live-phone").addEventListener("input", () => {
+    const level = Number($("live-phone").value);
+    $("live-phone-out").textContent = level;
+    clearTimeout(phoneTimer);
+    phoneTimer = setTimeout(async () => {
+      command({ kind: "phone", sensitivity: level }, true);          // straight away...
+      try {                                                            // ...and kept
+        const now = (await (await fetch("/body-settings", { cache: "no-store" })).json()).current;
+        const r = await fetch("/body-settings", { method: "PUT", headers: { "Content-Type": "application/json" },
+                                                  body: JSON.stringify({ ...now, phone_sensitivity: level }) });
+        note(r.ok ? `Phone sensitivity ${level}, saved.` : "Changed, but couldn't save it.", !r.ok);
+      } catch (e) { note("Changed, but couldn't save it.", true); }
+    }, 350);
+  });
 
   // ------------------------------------------------------------ head
   let dragging = false, sendTimer = null;
@@ -213,6 +228,7 @@
   async function loadCam() {
     try {
       const s = (await (await fetch("/body-settings", { cache: "no-store" })).json()).current;
+      $("live-phone").value = s.phone_sensitivity ?? 7; $("live-phone-out").textContent = $("live-phone").value;
       $("live-zoom").value = s.camera_zoom ?? 1; $("live-bright").value = s.camera_brightness ?? 0; $("live-focus").value = s.camera_focus || "auto";
       showCam();
     } catch (e) { /* keep the defaults showing */ }
