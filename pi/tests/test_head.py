@@ -1,0 +1,121 @@
+"""The head following her face, with a pretend servo board and a pretend face (no Pi needed)."""
+from types import SimpleNamespace as Obj
+
+from bolt_body import head as H
+from bolt_body.servos import LIMITS
+
+
+class FakeNeck:
+    def __init__(self):
+        self.puts, self.released = [], []
+        self.channel = {"pan": 0, "tilt": 1}
+        self.board = Obj(release=lambda ch: self.released.append(ch))
+
+    def put(self, name, degrees):
+        self.puts.append((name, max(-LIMITS[name], min(LIMITS[name], degrees))))
+
+    def release(self):
+        self.released += [0, 1]
+
+    def last(self, name):
+        return [d for n, d in self.puts if n == name][-1]
+
+
+class Clock:
+    def __init__(self):
+        self.t = 100.0
+
+    def __call__(self):
+        return self.t
+
+
+def setup(**face):
+    neck, clock = FakeNeck(), Clock()
+    f = Obj(state="idle", dozing=False, mouth=0.0, glance={"x": 0.0})
+    f.__dict__.update(face)
+    return H.HeadMover(neck, f, clock=clock), neck, f, clock
+
+
+def run(mover, clock, seconds):
+    for _ in range(int(seconds * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+
+
+def test_dozing_off_sinks_slowly_forward():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 0.5)
+    face.dozing = True
+    run(mover, clock, 1.0)
+    assert -9 < mover.angle["tilt"] < -2                       # on its way down, not there yet
+    run(mover, clock, 4.0)
+    assert abs(mover.angle["tilt"] - H.POSES["sleeping"][1]) < 1.5
+
+
+def test_it_never_moves_faster_than_the_limit():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 0.2)
+    face.state = "thinking"
+    before = dict(mover.angle)
+    clock.t += 1 / H.RATE
+    mover.step()
+    assert abs(mover.angle["pan"] - before["pan"]) <= H.SPEED["pan"] / H.RATE + 1e-9
+
+
+def test_happy_bobs_twice_then_settles():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 0.5)
+    face.state = "happy"
+    tilts = []
+    for _ in range(int(1.5 * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+        tilts.append(mover.angle["tilt"])
+    peaks = sum(1 for a, b, c in zip(tilts, tilts[1:], tilts[2:]) if b > a and b >= c)
+    assert peaks >= 2
+    run(mover, clock, 2)
+    assert abs(mover.angle["tilt"] - H.POSES["happy"][1]) < 0.5
+
+
+def test_the_head_follows_the_eyes_part_way_and_a_moment_later():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 0.5)
+    face.glance = {"x": 1.0}
+    run(mover, clock, 0.2)
+    assert abs(mover.angle["pan"]) < 1                         # not yet: the eyes lead
+    run(mover, clock, 2.0)
+    assert abs(mover.angle["pan"] - H.GLANCE_DEGREES * H.FOLLOW_EYES) < 1
+
+
+def test_speaking_bobs_with_her_voice():
+    mover, neck, face, clock = setup(state="speaking")
+    run(mover, clock, 2)
+    quiet = mover.angle["tilt"]
+    face.mouth = 1.0
+    run(mover, clock, 1)
+    assert mover.angle["tilt"] > quiet + 2
+
+
+def test_a_still_head_stops_sending_and_lets_pan_go():
+    mover, neck, face, clock = setup()
+    run(mover, clock, 1)
+    count = len(neck.puts)
+    run(mover, clock, H.RELEASE_PAN_AFTER + 1)
+    assert len(neck.puts) == count                              # nothing sent while still
+    assert 0 in neck.released and 1 not in neck.released         # pan let go, tilt still holding
+
+
+def test_every_mood_stays_inside_the_neck():
+    for mood in H.POSES:
+        mover, neck, face, clock = setup(state=mood, dozing=mood == "sleeping", mouth=1.0, glance={"x": 1.0})
+        mover.size = 1.5
+        run(mover, clock, 3)
+        for name, deg in neck.puts:
+            assert abs(deg) <= LIMITS[name]
+
+
+def test_parking_goes_back_to_the_middle_and_lets_go():
+    mover, neck, face, clock = setup(state="thinking")
+    run(mover, clock, 3)
+    mover.park()
+    assert abs(neck.last("pan")) < 20 and set(neck.released) >= {0, 1}

@@ -632,6 +632,8 @@ def main():
     from .animate import make_face
     face = make_face(brain.url, os.environ.get("BOLT_CA") or None)   # the animated face, if a screen is connected
     body = Body(brain, mic, speaker, wake, button_pin=os.environ.get("BUTTON_PIN") or None, face=face)
+    from .head import make_head
+    head = make_head(face) if face.__class__.__name__ != "NoFace" else None   # the head watches the face
     from .touch import make_touch
     body.touch = make_touch(body.on_touch)                           # the touch screen, if TOUCH_IRQ_PIN is set
     from .camera import make_camera
@@ -674,7 +676,9 @@ def main():
     except (EOFError, KeyboardInterrupt):
         print("Bye!")
     finally:
-        print("   (stopping: screen off)", flush=True)
+        print("   (stopping: head to the middle, screen off)", flush=True)
+        if head:
+            head.park()
         body.face.blank()
 
 

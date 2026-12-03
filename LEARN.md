@@ -932,22 +932,24 @@ mood the face already shows gets a matching head movement.
 | Waking up | lifts back up, a little faster | |
 | Turning off (screen held) | sinks forward and stays down | goodnight |
 
-**How it's built (the plan for the code):**
+**How it's built** (`pi/bolt_body/head.py`, read its LESSONs):
 
-* **Poses live in the face design**, next to each expression's eye and mouth settings:
-  `headTurn`, `headTilt` and `nod` (how much it nods while in that mood). The Studio's
-  Face tab gets sliders for them, so you design a mood's look *and* its posture together.
-  Everything eases from pose to pose, the same way the eyes do.
-* **The eyes lead, the head follows.** When she glances, her eyes move first and the head
-  follows a moment later, only part of the way. That's how real heads move, and it saves
-  the servos a lot of work.
-* **Gentle on the servos:** small angles (the whole range is about ±40° turn and ±20°
-  tilt), soft starts and stops, and the signal switches off once she's still, so nothing
-  buzzes or warms up.
-* **Movement settings in the Studio's Body tab:** on or off, how big the moves are, and how
-  often she glances around while idle.
-* **Safe limits in code,** like the other Body settings: no setting can drive a servo
-  past the frame's stops.
+* **The head watches the face.** 25 times a second it reads the face's mood, whether she's
+  dozing, where her eyes are glancing and how loud her voice is, and works out a pose. So every
+  mood gets a movement without touching the code that sets moods.
+* **The neck turns and nods; it can't lean sideways.** So "confused" and "thinking" use a turn
+  plus a nod (down and aside; up and away) instead of the sideways tilt in the table above.
+* **The eyes lead, the head follows:** 40 % of an eye glance, a third of a second later.
+* **Gentle on the servos:** every move eased and speed-limited (sinking off to sleep takes
+  about 3 s), nothing sent while she's still, and the pan servo goes limp after 3 s still (the
+  bearing holds the head). Tilt keeps holding, or her head would droop.
+* **Safe limits:** everything goes through `servos.Neck`, which never passes the printed neck's
+  limits (90° turn, 20° nod), whatever the pose says.
+* **Settings in `bolt.env`:** `HEAD_MOVES=off` keeps her still; `HEAD_MOVE_SIZE` (0 to 1.5)
+  makes every move smaller or bigger. The poses themselves are `POSES` in `head.py`.
+* **Stopping her** turns her head back to the middle, slowly, before letting the servos go.
+
+Not yet: the "no" shake, the reminder look-around, and turning towards whoever is speaking.
 
 **Later, with the camera (and maybe the second mic):** turning towards whoever is
 speaking. The camera can find a face; two microphones a few centimetres apart can tell
