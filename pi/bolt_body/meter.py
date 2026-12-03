@@ -22,13 +22,25 @@ from .audio import loudness
 KEEP_SECONDS = 8.0
 
 
+def boost(frame, gain):
+    """LESSON: turning the mic up in software. Every sample is multiplied by the gain, and anything that
+    would go past the loudest a 16-bit number can hold is held there ("clipping") rather than wrapping
+    round into a loud crackle. It makes quiet voices louder, and the room's hiss louder too."""
+    import numpy as np
+    samples = np.frombuffer(frame, dtype="<i2").astype(np.float32) * gain
+    return np.clip(samples, -32768, 32767).astype("<i2").tobytes()
+
+
 class MeterMic:
     def __init__(self, mic, body, clock=time.monotonic):
         self._mic, self._body, self._clock = mic, body, clock
+        self.gain = 1.0                                              # Studio: mic volume (1 = as it comes)
         self.levels = deque(maxlen=int(KEEP_SECONDS / 0.08) + 5)     # (time, loudness, kind)
 
     def read(self):
         frame = self._mic.read()
+        if self.gain != 1.0:
+            frame = boost(frame, self.gain)
         try:
             level = loudness(frame)
             body = self._body

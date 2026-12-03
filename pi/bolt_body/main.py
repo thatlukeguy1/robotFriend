@@ -279,7 +279,8 @@ class Body:
         boxes = self.faces.boxes(picture)
         if boxes:
             biggest = max(boxes, key=lambda b: b[2] * b[3])
-            head.look_at(bearing(biggest, 320, pan_now, self.camera_hfov, self.follow_flip))
+            zoom = (getattr(self, "camera_view", None) or (1,))[0]   # zoomed in = a narrower view
+            head.look_at(bearing(biggest, 320, pan_now, self.camera_hfov / zoom, self.follow_flip))
 
     # ---------------------------------------------- the Studio's LIVE tab (see robot_friend/live.py)
 
@@ -408,6 +409,15 @@ class Body:
             for k in self.head.switches:
                 self.head.switches[k] = s.get("head_" + k, "on") == "on"
         self.motion.sensitivity = s.get("motion_sensitivity", 5)
+        self.mic.gain = s.get("mic_gain", 100) / 100
+        self.speech_sensitivity = s.get("speech_sensitivity", 5)
+        view = (s.get("camera_zoom", 1), s.get("camera_brightness", 0), s.get("camera_focus", "auto"))
+        if self.camera and hasattr(self.camera, "set_view") and view != getattr(self, "camera_view", None):
+            try:
+                self.camera.set_view(*view)
+                self.camera_view = view
+            except Exception as e:                     # an odd camera must never stop her settings
+                print(f"   ! camera settings: {e}", flush=True)
         self.face.hat_mode = s.get("christmas_hat", "off")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:
             print(f"   ({self.load_acks(s['replies'])} wake-word replies ready)", flush=True)
@@ -458,7 +468,9 @@ class Body:
 
     def speech_level(self):
         """How loud a frame must be to count as someone talking, in this room."""
-        return max(QUIETEST_SPEECH, self.background * SPEECH_OVER_BACKGROUND)
+        # Studio: "hears quieter voices" 1..10 (5 = as she came): each step either way is a fifth louder or quieter
+        factor = 2 ** ((5 - getattr(self, "speech_sensitivity", 5)) / 4)
+        return max(QUIETEST_SPEECH * factor, self.background * SPEECH_OVER_BACKGROUND * factor)
 
     def hear_background(self, frame):
         """While waiting: slowly learn how loud the room is. Loud moments (talking, a

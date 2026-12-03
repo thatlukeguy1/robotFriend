@@ -35,6 +35,10 @@ NUMBERS = {
     "quiet_from": ("Quiet hours start at (hour, 24-hour clock)", 0, 23, 1, 23),
     "quiet_until": ("Quiet hours end at (hour, 24-hour clock)", 0, 23, 1, 7),
     "head_size": ("Head movement: how big every move is (%)", 25, 150, 5, 100),
+    "mic_gain": ("Microphone volume (%): boosts or quietens everything she hears", 50, 400, 25, 100),
+    "speech_sensitivity": ("How quiet talking can be and still count (higher = hears quieter voices)", 1, 10, 1, 5),
+    "camera_zoom": ("Camera zoom (1 = the whole view)", 1, 3, 0.25, 1),
+    "camera_brightness": ("Camera brightness (0 = automatic)", -5, 5, 1, 0),
 }
 # name: (label, {value: what the Studio shows}, default). Pick-one-of settings.
 CHOICES = {
@@ -50,6 +54,8 @@ CHOICES = {
                     {"on": "On", "off": "Off"}, "on"),
     "camera_wakes": ("Camera: turn her screen on when she sees someone (checked on the Pi; no pictures leave it)",
                      {"on": "On", "off": "Off"}, "on"),
+    "camera_focus": ("Camera focus", {"auto": "Automatic (follows what's in front)", "near": "Fixed: close, at the desk",
+                                      "far": "Fixed: across the room"}, "auto"),
     "head_moves": ("Head movement: her neck moves with her moods", {"on": "On", "off": "Off (head stays still, facing forward)"}, "on"),
     "head_idle": ("Head movement while idle: glancing about when nobody's talking to her",
                   {"on": "On", "off": "Off (still until you talk to her)"}, "on"),
@@ -76,10 +82,11 @@ MAX_REPLIES, MAX_REPLY_LENGTH = 10, 40
 GROUPS = [
     ("Voice", ["volume"]),
     ("Hearing her name", ["wake_threshold", "wake_frames", "interrupt_threshold", "echo_cancel"]),
+    ("Microphone", ["mic_gain", "speech_sensitivity"]),
     ("Listening to you", ["listen_seconds", "follow_up_seconds"]),
     ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds"]),
     ("Touch screen", ["touch_min_ms", "touch_hold_seconds"]),
-    ("Camera", ["camera_wakes", "motion_sensitivity"]),
+    ("Camera", ["camera_wakes", "motion_sensitivity", "camera_zoom", "camera_brightness", "camera_focus"]),
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
     ("Quiet hours", ["quiet_hours", "quiet_from", "quiet_until"]),
     ("Extras", ["christmas_hat"]),
@@ -106,6 +113,17 @@ NAMES = {
                                        "accidental taps."),
     "touch_hold_seconds": ("Hold to turn off", "Seconds to hold the screen to turn her off."),
     "camera_wakes": ("Screen on when she sees you", "Turns the screen on; she stays asleep until you talk or tap. Checked on the Pi: no pictures leave it."),
+    "mic_gain": ("Mic volume", "Boosts (or quietens) everything the mic hears, before anything else listens. Raise it if "
+                 "she struggles to hear you from across the room; too high and the room's noise gets loud too. "
+                 "The Live tab's meter shows the difference."),
+    "speech_sensitivity": ("Hears quieter voices", "How far above the room's background your voice must be to count as "
+                           "talking (the dashed line on the Live tab's meter). Higher = notices quieter voices, but "
+                           "also more noises. 5 = as she came."),
+    "camera_zoom": ("Zoom", "Zooms into the middle of her view (1 = all of it). Turning to face you allows for it."),
+    "camera_brightness": ("Brightness", "Lighter or darker than her automatic setting (0 = automatic). For a dim room "
+                          "or a bright window behind you."),
+    "camera_focus": ("Focus", "Automatic follows whatever's in front. Fixed stops it hunting: close for someone at the "
+                     "desk, far for across the room."),
     "head_moves": ("Head movement", "Everything below at once. Off = her head stays facing forward and still "
                    "(handy if the power dips: the Pi's log or Home Assistant shows them)."),
     "head_size": ("Size", "Every move bigger or smaller, in %. 100 = as designed."),

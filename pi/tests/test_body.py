@@ -593,3 +593,16 @@ def test_the_meter_notes_loudness_and_passes_the_sound_on():
     body.mic.read()
     kinds = [k for _, k in body.mic.recent()]
     assert kinds == ["sound", "voice", "her"]
+
+
+def test_mic_volume_and_speech_sensitivity():
+    import struct
+    from bolt_body.meter import boost
+    loud = boost(struct.pack("<2h", 20000, -100), 2.0)
+    assert struct.unpack("<2h", loud) == (32767, -200)             # doubled, and held at the top, not wrapped
+    body = Body(PretendBrain(), PretendMic([QUIET]), PretendSpeaker(), PretendWake())
+    usual = body.speech_level()
+    body.speech_sensitivity = 9
+    assert body.speech_level() < usual / 1.9                       # hears much quieter voices
+    body.speech_sensitivity = 1
+    assert body.speech_level() > usual * 1.9

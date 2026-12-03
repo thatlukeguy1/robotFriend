@@ -105,6 +105,31 @@ class Camera:
             pass                                            # a camera without autofocus
         self.lock = threading.Lock()
 
+    def set_view(self, zoom=1.0, brightness=0, focus="auto"):
+        """The Studio's camera settings. LESSON: digital zoom. The sensor sees a wide view; zooming
+        just keeps the middle part ("ScalerCrop") and stretches it to fill the picture, so it's sharper
+        than zooming a photo afterwards, but it can't see anything new. Focus is in dioptres:
+        1 / distance in metres, so 4 = 25 cm (the desk) and 0.5 = 2 m (across the room)."""
+        from libcamera import controls
+        x, y, w, h = self.cam.camera_properties["ScalerCropMaximum"]
+        zoom = max(1.0, min(3.0, float(zoom)))
+        cw, ch = int(w / zoom), int(h / zoom)
+        settings = {"ScalerCrop": (x + (w - cw) // 2, y + (h - ch) // 2, cw, ch),
+                    "Brightness": max(-0.5, min(0.5, brightness / 10))}
+        if focus == "auto":
+            settings["AfMode"] = controls.AfModeEnum.Continuous
+        else:
+            settings["AfMode"] = controls.AfModeEnum.Manual
+            settings["LensPosition"] = 4.0 if focus == "near" else 0.5
+        with self.lock:
+            try:
+                self.cam.set_controls(settings)
+            except Exception:                         # no autofocus: just the zoom and brightness
+                settings.pop("AfMode", None); settings.pop("LensPosition", None)
+                self.cam.set_controls(settings)
+        self.focus = focus
+        print(f"   (camera: zoom {zoom:g}, brightness {int(brightness):+d}, focus {focus})", flush=True)
+
     def small(self):
         """A tiny grey picture for noticing movement (the "Y" part of YUV is the brightness)."""
         with self.lock:
@@ -125,9 +150,11 @@ class Camera:
         with self.lock:
             try:
                 from libcamera import controls
-                self.cam.autofocus_cycle()                  # focus on what's in front, then shoot
+                if getattr(self, "focus", "auto") == "auto":
+                    self.cam.autofocus_cycle()              # focus on what's in front, then shoot
                 pixels = self.cam.capture_array("main")
-                self.cam.set_controls({"AfMode": controls.AfModeEnum.Continuous})   # back to following along
+                if getattr(self, "focus", "auto") == "auto":
+                    self.cam.set_controls({"AfMode": controls.AfModeEnum.Continuous})   # back to following along
             except Exception:
                 pixels = self.cam.capture_array("main")     # no autofocus: take it as it is
         # LESSON: Picamera2's "RGB888" is stored blue-green-red, so we turn it round.
