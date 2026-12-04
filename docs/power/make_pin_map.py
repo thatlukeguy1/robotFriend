@@ -13,7 +13,7 @@ USE = {
  17: [("Servo board", "VCC")], 18: [("Screen", "DC")],
     19: [("Screen", "SDI"), ("Touch", "T_DIN")], 20: [("Screen", "GND")], 21: [("Touch", "T_DO")],
     22: [("Screen", "RESET")], 23: [("Screen", "SCK"), ("Touch", "T_CLK")], 24: [("Screen", "CS")],
-    25: [("Servo board", "GND")], 26: [("Touch", "T_CS")], 34: [("Mic", "L/R")],
+    25: [("Servo board", "GND")], 26: [("Touch", "T_CS")], 34: [("Mic", "L/R")], 32: [("Screen", "LED (dimming)")],
     35: [("Mic", "WS"), ("Amp", "LRC")], 38: [("Mic", "SD")], 39: [("Amp", "GAIN")], 40: [("Amp", "DIN")]}
 KIND = {1: "3.3V", 17: "3.3V", 2: "5V", 4: "5V", 6: "GND", 9: "GND", 14: "GND", 20: "GND", 25: "GND",
         30: "GND", 34: "GND", 39: "GND"}
