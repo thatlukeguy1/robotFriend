@@ -253,6 +253,8 @@ class FaceAnimator:
         self.prop = None                 # (emoji, text, until when) something she's "holding up"
         self.timers = []                 # [(ends at, length in seconds)] from the brain, soonest first
         self.hat, self.hat_mode = 0.0, "off"
+        self.night = None                    # (from hour, until hour, level 0..1) to dim at night; None = never
+        self.brightness = 1.0                # what the backlight is set to now (eased towards its target)
         self.weather = None                  # {"emoji", "temp"} for the sleep screen (from the brain)
         self.sleep_screen, self.clock_hours = "both", "24"   # Studio: what the sleep screen shows   # the Christmas hat: how far on it is (eased), and on/off/auto
         self.today = date.today
@@ -479,8 +481,25 @@ class FaceAnimator:
                 time.sleep(1)
             self._stop.wait(max(0.0, gap - (time.monotonic() - began)))
 
+    def wanted_brightness(self, hour):
+        """LESSON: dimming at night. Between the night hours the backlight drops to the night level;
+        while she's awake and being talked to it comes up a little (to twice that), so you can see her,
+        then sinks back as she dozes."""
+        if not self.night:
+            return 1.0
+        start, end, level = self.night
+        night = (start <= hour or hour < end) if start > end else (start <= hour < end)
+        if not night:
+            return 1.0
+        return min(1.0, level * 2) if (self.state != "idle" or not self.dozing) else level
+
     def step(self):
         """One go of the loop: switch the screen off or on if it's time, otherwise draw a frame."""
+        if self.screen_on and hasattr(self.screen, "brightness"):
+            want = self.wanted_brightness(datetime.now().hour)
+            if abs(want - self.brightness) > 0.01:              # a slow fade, about 2 s, never a jump
+                self.brightness += max(-0.05, min(0.05, want - self.brightness))
+                self.screen.brightness(self.brightness)
         nobody_for = self.clock() - max(self.awake_since, self.seen_at)
         showing_picture = self.picture is not None and self.clock() < self.picture[1]
         should_be_off = (self.screen_off_after > 0 and self.state == "idle" and nobody_for > self.screen_off_after

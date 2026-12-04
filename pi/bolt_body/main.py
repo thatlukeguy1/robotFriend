@@ -519,6 +519,8 @@ class Body:
                 print(f"   ! camera settings: {e}", flush=True)
         self.face.hat_mode = s.get("christmas_hat", "off")
         self.face.sleep_screen = s.get("sleep_screen", "both")
+        self.face.night = ((s.get("quiet_from", 23), s.get("quiet_until", 7), s.get("night_brightness", 25) / 100)
+                           if s.get("night_dim", "on") == "on" else None)
         self.face.clock_hours = s.get("clock_format", "24")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:
             print(f"   ({self.load_acks(s['replies'])} wake-word replies ready)", flush=True)

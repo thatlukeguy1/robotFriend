@@ -38,6 +38,7 @@ NUMBERS = {
     "mic_gain": ("Microphone volume (%): boosts or quietens everything she hears", 50, 400, 25, 100),
     "speech_sensitivity": ("How quiet talking can be and still count (higher = hears quieter voices)", 1, 10, 1, 5),
     "camera_zoom": ("Camera zoom (1 = the whole view)", 1, 3, 0.25, 1),
+    "night_brightness": ("Screen brightness at night (%)", 5, 100, 5, 25),
     "phone_sensitivity": ("Focus mode: how easily she spots a phone (higher = spots more, but more mistakes)", 1, 10, 1, 7),
     "camera_brightness": ("Camera brightness (0 = automatic)", -5, 5, 1, 0),
 }
@@ -55,6 +56,7 @@ CHOICES = {
                     {"on": "On", "off": "Off"}, "on"),
     "camera_wakes": ("Camera: turn her screen on when she sees someone (checked on the Pi; no pictures leave it)",
                      {"on": "On", "off": "Off"}, "on"),
+    "night_dim": ("Dim her screen at night (during quiet hours' times)", {"on": "On", "off": "Off"}, "on"),
     "sleep_screen": ("Her sleep screen", {"both": "Clock and weather", "clock": "Clock only", "off": "Nothing (just her face)"}, "both"),
     "clock_format": ("Clock", {"24": "24-hour (14:05)", "12": "12-hour (2:05)"}, "24"),
     "camera_focus": ("Camera focus", {"auto": "Automatic (follows what's in front)", "near": "Fixed: close, at the desk",
@@ -87,7 +89,8 @@ GROUPS = [
     ("Hearing her name", ["wake_threshold", "wake_frames", "interrupt_threshold", "echo_cancel"]),
     ("Microphone", ["mic_gain", "speech_sensitivity"]),
     ("Listening to you", ["listen_seconds", "follow_up_seconds"]),
-    ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds", "sleep_screen", "clock_format"]),
+    ("Screen", ["sleep_after_minutes", "screen_off_minutes", "picture_seconds", "sleep_screen", "clock_format",
+                "night_dim", "night_brightness"]),
     ("Touch screen", ["touch_min_ms", "touch_hold_seconds"]),
     ("Camera", ["camera_wakes", "motion_sensitivity", "camera_zoom", "camera_brightness", "camera_focus"]),
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
@@ -126,6 +129,10 @@ NAMES = {
     "phone_sensitivity": ("Phone sensitivity", "How sure she must be it's a phone before it counts (she still needs "
                           "to see it in 2 of 3 looks). Higher = catches phones held low or tilted, but a remote or "
                           "a wallet may fool her. 7 = 30% sure; each step is 5% either way. Also on the Live tab."),
+    "night_dim": ("Dim at night", "From the hour quiet hours start until they end, her screen fades down to the night "
+                  "brightness; talking to her brings it up a little (to twice that). Uses quiet hours' From and Until, "
+                  "even if quiet hours themselves are off."),
+    "night_brightness": ("Night brightness", "How bright her screen is at night, in %. 25 is a soft glow."),
     "sleep_screen": ("Sleep screen", "While she dozes: the time above her closed eyes, and the weather (from Home "
                      "Assistant) below them."),
     "clock_format": ("Clock", "24-hour or 12-hour."),

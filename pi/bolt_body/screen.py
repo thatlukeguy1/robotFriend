@@ -90,10 +90,18 @@ class Screen:
             dc = dc or DigitalOutputDevice(int(os.environ.get("SCREEN_DC", "24")))
             reset = reset or DigitalOutputDevice(int(os.environ.get("SCREEN_RESET", "25")))
         if backlight is None and os.environ.get("SCREEN_BACKLIGHT_PIN", "23").strip():
-            # The screen's LED pin on a pin the Pi can switch (pin 16 = GPIO 23), so it can turn the light off.
-            from gpiozero import DigitalOutputDevice
-            backlight = DigitalOutputDevice(int(os.environ.get("SCREEN_BACKLIGHT_PIN", "23")), initial_value=True)
+            # The screen's LED pin on a pin the Pi can switch (pin 16 = GPIO 23), so it can turn the light off,
+            # and DIM it. LESSON: PWM. The pin flicks the light on and off 1000 times a second; on for a quarter
+            # of each flick looks like a quarter as bright (far too fast for eyes to see the flicker).
+            pin = int(os.environ.get("SCREEN_BACKLIGHT_PIN", "23"))
+            try:
+                from gpiozero import PWMOutputDevice
+                backlight = PWMOutputDevice(pin, initial_value=1.0, frequency=1000)
+            except Exception:                         # no PWM on this pin factory: on and off still work
+                from gpiozero import DigitalOutputDevice
+                backlight = DigitalOutputDevice(pin, initial_value=True)
         self.spi, self.dc, self.reset, self.backlight = spi, dc, reset, backlight
+        self.level = 1.0          # backlight brightness, 0..1 (see brightness)
         self.last = None          # the picture already on the screen
         self.sent_pixels = 0      # for measuring
         self.start()
@@ -144,12 +152,19 @@ class Screen:
         if on:
             if self.backlight:
                 self.backlight.on()
+                self.brightness(self.level)
             self.last = None          # redraw everything next time
         else:
             from PIL import Image
             self.show(Image.new("RGB", (self.width, self.height), "black"))
             if self.backlight:
                 self.backlight.off()
+
+    def brightness(self, level):
+        """Dim the backlight (0..1): only works when it's a PWM pin; otherwise it's just on."""
+        self.level = max(0.02, min(1.0, float(level)))
+        if self.backlight is not None and hasattr(self.backlight, "frequency") and self.backlight.value > 0:
+            self.backlight.value = self.level
 
     def off(self):
         self.command(0x28)  # display off

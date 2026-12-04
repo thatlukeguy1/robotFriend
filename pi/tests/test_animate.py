@@ -259,3 +259,15 @@ def test_the_sleep_screen_draws_the_time_and_weather():
     assert top.getbbox() is not None                              # the clock, at the top
     eyes = img.crop((0, 140, 320, 200))
     assert eyes.getbbox() is None                                 # nothing over her closed eyes
+
+
+def test_dimming_at_night():
+    from types import SimpleNamespace as Obj
+    from bolt_body.animate import FaceAnimator
+    face = Obj(night=(23, 7, 0.25), state="idle", dozing=True)
+    want = lambda hour: FaceAnimator.wanted_brightness(face, hour)
+    assert want(14) == 1.0 and want(23) == 0.25 and want(3) == 0.25 and want(7) == 1.0   # across midnight
+    face.dozing, face.state = False, "listening"
+    assert want(2) == 0.5                                        # awake and talking: a little brighter
+    face.night = None
+    assert want(2) == 1.0
