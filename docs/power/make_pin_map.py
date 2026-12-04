@@ -10,7 +10,7 @@ USE = {
     1: [("Mic", "VDD")], 3: [("Servo board", "SDA")], 4: [("Screen", "VCC")],
     5: [("Servo board", "SCL"), ("Wake button", "one leg")], 9: [("Mic", "GND")],
     12: [("Mic", "SCK"), ("Amp", "BCLK")], 14: [("Wake button", "other leg")], 15: [("Touch", "T_IRQ")],
-    16: [("Screen", "LED")], 17: [("Servo board", "VCC")], 18: [("Screen", "DC")],
+ 17: [("Servo board", "VCC")], 18: [("Screen", "DC")],
     19: [("Screen", "SDI"), ("Touch", "T_DIN")], 20: [("Screen", "GND")], 21: [("Touch", "T_DO")],
     22: [("Screen", "RESET")], 23: [("Screen", "SCK"), ("Touch", "T_CLK")], 24: [("Screen", "CS")],
     25: [("Servo board", "GND")], 26: [("Touch", "T_CS")], 34: [("Mic", "L/R")],

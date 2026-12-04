@@ -65,9 +65,8 @@
 <circle cx="586.0" cy="840" r="24" fill="#7c4dcc" stroke="#fff" stroke-width="2"/>
 <text x="586.0" y="848" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">15</text>
 <text x="542.0" y="848" font-size="23" text-anchor="end"><tspan fill="#7c4dcc" font-weight="bold">Touch</tspan><tspan fill="#222"> T_IRQ</tspan></text>
-<circle cx="654.0" cy="840" r="24" fill="#2563c9" stroke="#fff" stroke-width="2"/>
-<text x="654.0" y="848" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">16</text>
-<text x="698.0" y="848" font-size="23" text-anchor="start"><tspan fill="#2563c9" font-weight="bold">Screen</tspan><tspan fill="#222"> LED</tspan></text>
+<circle cx="654.0" cy="840" r="24" fill="#e6e3da" stroke="#fff" stroke-width="2"/>
+<text x="654.0" y="848" font-size="22" font-weight="bold" text-anchor="middle" fill="#333">16</text>
 <circle cx="586.0" cy="902" r="24" fill="#15803d" stroke="#fff" stroke-width="2"/>
 <text x="586.0" y="910" font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">17</text>
 <text x="542.0" y="910" font-size="23" text-anchor="end"><tspan fill="#15803d" font-weight="bold">Servo board</tspan><tspan fill="#222"> VCC</tspan></text>
