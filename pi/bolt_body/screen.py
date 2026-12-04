@@ -70,6 +70,54 @@ def to_rgb565(image):
     return packed.astype(">u2").tobytes()
 
 
+
+class HardwareBacklight:
+    """LESSON: hardware PWM. Software dimming (the gpiozero kind) flicks the pin from a program, and
+    when the Pi is busy drawing her face or listening, a flick comes late: you see it as flicker. GPIO 12
+    (pin 32) has a PWM CHIP behind it that does the flicking itself, perfectly evenly, whatever the Pi is
+    doing. Linux shows it as files in /sys/class/pwm: write the period and the "on" time (in billionths
+    of a second) and switch it on. Needs `dtoverlay=pwm,pin=12,func=4` in /boot/firmware/config.txt."""
+
+    def __init__(self, frequency=1000, chip=None):
+        import glob
+        chips = [chip] if chip else sorted(glob.glob("/sys/class/pwm/pwmchip*"))
+        if not chips:
+            raise RuntimeError("no PWM chip: add dtoverlay=pwm,pin=12,func=4 to /boot/firmware/config.txt and restart")
+        self.frequency = frequency
+        self.dir = f"{chips[0]}/pwm0"
+        if not os.path.exists(self.dir):
+            self._write(f"{chips[0]}/export", "0")
+            for _ in range(50):                    # the files take a moment to appear (and get their permissions)
+                if os.access(f"{self.dir}/period", os.W_OK):
+                    break
+                time.sleep(0.02)
+        self.period = int(1e9 / frequency)
+        self._write(f"{self.dir}/period", str(self.period))
+        self._value, self._last_on = 0.0, 1.0
+        self.value = 1.0
+        self._write(f"{self.dir}/enable", "1")
+
+    @staticmethod
+    def _write(path, text):
+        with open(path, "w") as f:
+            f.write(text)
+
+    @property
+    def value(self):
+        return self._value
+
+    @value.setter
+    def value(self, level):
+        self._value = max(0.0, min(1.0, float(level)))
+        self._write(f"{self.dir}/duty_cycle", str(int(self.period * self._value)))   # the "on" part of each flick
+
+    def on(self):
+        self.value = self._last_on
+
+    def off(self):
+        self._last_on = self.value if self.value > 0 else self._last_on
+        self.value = 0.0
+
 class Screen:
     """The ILI9341 over SPI. spi/dc/reset can be swapped for pretend ones in tests."""
 
@@ -94,12 +142,15 @@ class Screen:
             # and DIM it. LESSON: PWM. The pin flicks the light on and off 1000 times a second; on for a quarter
             # of each flick looks like a quarter as bright (far too fast for eyes to see the flicker).
             pin = int(os.environ.get("SCREEN_BACKLIGHT_PIN", "23"))
-            try:
-                from gpiozero import PWMOutputDevice
-                backlight = PWMOutputDevice(pin, initial_value=1.0, frequency=int(os.environ.get("SCREEN_PWM_HZ", "1000")))
-            except Exception:                         # no PWM on this pin factory: on and off still work
-                from gpiozero import DigitalOutputDevice
-                backlight = DigitalOutputDevice(pin, initial_value=True)
+            if os.environ.get("SCREEN_BACKLIGHT_PWM", "").lower() == "hardware":
+                backlight = HardwareBacklight(int(os.environ.get("SCREEN_PWM_HZ", "1000")))
+            else:
+                try:
+                    from gpiozero import PWMOutputDevice
+                    backlight = PWMOutputDevice(pin, initial_value=1.0, frequency=int(os.environ.get("SCREEN_PWM_HZ", "1000")))
+                except Exception:                     # no PWM on this pin factory: on and off still work
+                    from gpiozero import DigitalOutputDevice
+                    backlight = DigitalOutputDevice(pin, initial_value=True)
         self.spi, self.dc, self.reset, self.backlight = spi, dc, reset, backlight
         self.level = 1.0          # backlight brightness, 0..1 (see brightness)
         self.last = None          # the picture already on the screen

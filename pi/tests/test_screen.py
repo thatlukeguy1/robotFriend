@@ -86,3 +86,20 @@ def test_power_off_blacks_the_screen_and_switches_the_backlight():
     assert light.level == 0 and spi.sent[-1][1][:2] == b"\x00\x00"    # black picture, light off
     screen.power(True)
     assert light.level == 1 and screen.last is None                   # next picture redraws everything
+
+
+def test_hardware_backlight_writes_the_pwm_files(tmp_path):
+    from bolt_body.screen import HardwareBacklight
+    chip = tmp_path / "pwmchip0"
+    (chip / "pwm0").mkdir(parents=True)
+    for name in ("period", "duty_cycle", "enable"):
+        (chip / "pwm0" / name).write_text("0")
+    light = HardwareBacklight(1000, chip=str(chip))
+    read = lambda name: (chip / "pwm0" / name).read_text()
+    assert read("period") == "1000000" and read("enable") == "1" and read("duty_cycle") == "1000000"
+    light.value = 0.25
+    assert read("duty_cycle") == "250000"
+    light.off()
+    assert read("duty_cycle") == "0"
+    light.on()
+    assert read("duty_cycle") == "250000"                        # back to the brightness it had

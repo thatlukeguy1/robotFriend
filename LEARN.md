@@ -858,6 +858,15 @@ lead. The official Pi charger (3 A) is fine for testing, not for the finished ro
 5. **Thick (20 AWG), short wires** from the supply to the rail. Thin, long wires
    waste voltage; the Pi then shows a lightning-bolt warning.
 
+### Dimming without flicker (hardware PWM)
+
+Dimming the backlight from software on pin 16 flickers, because when the Pi is busy each on/off flick
+comes a little late (tried at 200, 1000 and 5000 flicks a second: all flicker). Pin 32 (GPIO 12) has a
+PWM chip behind it that does the flicking itself. To use it: move the screen's LED wire from pin 16 to
+pin 32, then in `/boot/firmware/config.txt` change `dtparam=audio=on` to `dtparam=audio=off` (the Pi's
+headphone socket shares that chip; Riley's sound goes through her own card) and add
+`dtoverlay=pwm,pin=12,func=4`. In `bolt.env`: `SCREEN_BACKLIGHT_PWM=hardware`. Restart.
+
 ### Nightly backups to the USB stick
 
 A USB stick (formatted ext4, labelled `RILEYBACKUP`, mounted at `/mnt/riley-backup`) holds a backup
