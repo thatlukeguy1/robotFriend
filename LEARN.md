@@ -867,6 +867,21 @@ pin 32, then in `/boot/firmware/config.txt` change `dtparam=audio=on` to `dtpara
 headphone socket shares that chip; Riley's sound goes through her own card) and add
 `dtoverlay=pwm,pin=12,func=4`. In `bolt.env`: `SCREEN_BACKLIGHT_PWM=hardware`. Restart.
 
+### A full health check
+
+`bash ~/robotFriend/pi/healthcheck.sh` checks every part of the Pi and prints PASS or FAIL for each
+(about 20 minutes; add `quick` for about 3): power and temperature, the memory (memtester), the chip and
+memory under full load with every answer checked (stress-ng), ten 300 MB copies to the SD card read back
+byte for byte, the USB stick, every system file (debsums), her code (git fsck), the kernel's storage
+log, and her parts (sound card, servo board, screen bus, camera, dimming chip, the mini PC). Riley is
+stopped while it runs and started again after. Run it on any new Pi before trusting it.
+
+**Why it exists:** in December 2026 her first Pi 4 had a faulty memory data line. One bit flipped now
+and then, but only when it worked hard: downloads arrived damaged, git files went corrupt, a system
+copy onto a USB stick wouldn't start. Every quiet test passed. Copying a 300 MB file and comparing it
+byte for byte (`cmp -l`) caught it, and memtester confirmed it: the same single bit wrong every time.
+The rail's lower voltage made it happen far more often, which is why it first looked like a power fault.
+
 ### Nightly backups to the USB stick
 
 A USB stick (formatted ext4, labelled `RILEYBACKUP`, mounted at `/mnt/riley-backup`) holds a backup
