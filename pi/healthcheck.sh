@@ -72,9 +72,15 @@ dmesg | grep -qiE "I/O error|mmc.*error|EXT4-fs error" && fail "the kernel logge
 
 echo "-- Her parts"
 aplay -l 2>/dev/null | grep -q sndrpigooglevoi && pass "sound card (mic and amp)" || fail "sound card not found (check /boot/firmware/config.txt)"
-i2cdetect -y 1 2>/dev/null | grep -q " 40 " && pass "servo board answers on I2C (40)" || fail "servo board not found on I2C (wiring: pins 3, 5, 17, 25)"
+found=0
+for _ in 1 2 3; do                                  # i2cdetect lives in /usr/sbin; ask up to 3 times
+    sudo /usr/sbin/i2cdetect -y 1 2>&1 | grep -qE "^40:[[:space:]]+40" && { found=1; break; }
+    sleep 1
+done
+[ "$found" = 1 ] && pass "servo board answers on I2C (40)" || fail "servo board not found on I2C (wiring: pins 3, 5, 17, 25)"
 ls /dev/spidev0.0 >/dev/null 2>&1 && pass "screen's SPI bus is on" || fail "SPI is off: sudo raspi-config nonint do_spi 0"
-(rpicam-hello --list-cameras 2>/dev/null || libcamera-hello --list-cameras 2>/dev/null) | grep -q "^0 :" \
+# the camera list can come out on either output stream, so read both
+{ rpicam-hello --list-cameras 2>&1 || libcamera-hello --list-cameras 2>&1; } | grep -qE "^[0-9]+ : " \
     && pass "camera found" || fail "camera not found (ribbon cable?)"
 ls /sys/class/pwm/pwmchip*/pwm0 >/dev/null 2>&1 && pass "screen dimming chip (PWM) is set up" || echo "  ----  dimming chip not in use (fine if her LED wire is on pin 16)"
 ping -c1 -W3 "$(grep -oP 'BRAIN_URL=https?://\K[^:/]+' ~/robotFriend/pi/bolt.env 2>/dev/null || echo 192.168.4.58)" >/dev/null 2>&1 \
