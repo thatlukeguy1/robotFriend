@@ -96,7 +96,7 @@ class Screen:
             pin = int(os.environ.get("SCREEN_BACKLIGHT_PIN", "23"))
             try:
                 from gpiozero import PWMOutputDevice
-                backlight = PWMOutputDevice(pin, initial_value=1.0, frequency=1000)
+                backlight = PWMOutputDevice(pin, initial_value=1.0, frequency=int(os.environ.get("SCREEN_PWM_HZ", "1000")))
             except Exception:                         # no PWM on this pin factory: on and off still work
                 from gpiozero import DigitalOutputDevice
                 backlight = DigitalOutputDevice(pin, initial_value=True)
