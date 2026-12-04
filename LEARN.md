@@ -858,6 +858,14 @@ lead. The official Pi charger (3 A) is fine for testing, not for the finished ro
 5. **Thick (20 AWG), short wires** from the supply to the rail. Thin, long wires
    waste voltage; the Pi then shows a lightning-bolt warning.
 
+### Nightly backups to the USB stick
+
+A USB stick (formatted ext4, labelled `RILEYBACKUP`, mounted at `/mnt/riley-backup`) holds a backup
+of the files that only exist on the Pi: `bolt.env`, `~/.config/riley` (taught faces, the echo setting)
+and the brain's certificate. `pi/backup.sh` makes one small file a night, readable by you only, and
+keeps the last 14; `pi/enable_backup.sh` turns on the timer (3:17 every night, or at the next start-up
+if she was off). To restore one: `tar xzf /mnt/riley-backup/riley-pi-DATE.tgz -C ~`.
+
 ### She's on the screen but not on the network
 
 If SSH and `bolt.local` stop answering but her face still shows, the Pi is running and only its
