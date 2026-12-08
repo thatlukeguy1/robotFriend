@@ -17,7 +17,7 @@ Settings come from environment variables (see pi/bolt.env.example):
   BRAIN_URL        e.g. http://192.168.4.58:8770
   BOLT_KEY         the brain's key for the Pi (see LEARN.md)
   BOLT_CA          path to bolt-ca.crt, so the Pi can check it's really Bolt (HTTPS)
-  WAKE_MODEL       hey_jarvis, or a path to hey_bolt.onnx
+  WAKE_MODEL       hey_jarvis, or a path to hey_riley.onnx
   WAKE_THRESHOLD   0.5
   BUTTON_PIN       optional GPIO pin number for a push-to-talk button
   MIC_DEVICE / SPEAKER_DEVICE   optional sound card names

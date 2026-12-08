@@ -369,8 +369,10 @@ def page(title, body, step=None):
 
 
 # ===================================================================== shared layouts
-def rail_layout(ox, oy, plugged=False):
-    """Adapter, fuse and the two lever connectors, as wired in step 3. Returns svg and anchors."""
+def rail_layout(ox, oy, plugged=False, pi=None, pi_via=None):
+    """Adapter, fuse and the two lever connectors, as wired in step 3. Returns svg and anchors.
+    pi = the USB-C lead's anchors: then the Pi's own pair is drawn too, red from a soldered Y
+    just after the fuse, black from the adapter's − screw. pi_via = extra bend points (red, black)."""
     out = ""
     ad_svg, ad = put(barrel_adapter(), ox, oy)
     fu_svg, fu = put(fuse(), ox + 46, oy - 12)
@@ -381,17 +383,29 @@ def rail_layout(ox, oy, plugged=False):
     out += cable([ad["plus_in"], (ox + 34, oy + 3.5), (ox + 40, oy - 10), fu["a"]], RED)
     out += cable([fu["b"], (ox + 92, oy - 12), (rp["s0"][0], oy - 18), rp["s0"]], RED)
     out += cable([ad["minus_in"], (ox + 36, oy + 9), (ox + 70, oy + 18), (rm["s0"][0] - 2, oy + 18), rm["s0"]], BLACK)
+    if pi:
+        y_at = (ox + 90, oy - 12)                          # the soldered Y, just after the fuse
+        vr, vb = pi_via or ([], [])
+        out += cable([(y_at[0] + 4, y_at[1]), (y_at[0] + 10, y_at[1] + 4)] + vr +
+                     [(pi["plus"][0], pi["plus"][1] + 9), pi["plus"]], RED)
+        m = ad["minus_in"]
+        out += cable([(m[0], m[1] + 0.9), (m[0] + 8, m[1] + 4)] + vb +
+                     [(pi["minus"][0], pi["minus"][1] + 9), pi["minus"]], BLACK)
+        out += rect(y_at[0] - 4, y_at[1] - 2.2, 9, 4.4, "#222", 1.6)
     out += ad_svg + fu_svg + rp_svg + rm_svg
-    return out, {"ad": ad, "rp": rp, "rm": rm}
+    return out, {"ad": ad, "rp": rp, "rm": rm, "y": (ox + 90, oy - 12)}
 
 
 # ===================================================================== cover
 def cover():
-    b = text(12, 40, "One supply for the whole robot. Every part takes its power from the rail, never through another part.", 4)
+    b = text(12, 40, "One supply for the whole robot. The Pi has its own pair of wires from just after the fuse; the rest share the rail.", 4)
     b += text(12, 50, "You need:", 3.4, "start", "bold")
     b += text(32, 50, "small screwdriver · wire strippers · multimeter · soldering iron + heat-shrink", 3.4)
     b += text(12, 57, "About 45 minutes. Each step ends with a check: don't move on until it passes.", 3.4, "start", "normal", DARK)
-    lay, a = rail_layout(40, 135, plugged=False)
+    pi_svg, pi = put(pi4(True), 228, 62, 0.62)
+    pt_svg, pt = put(pigtail(), pi["usbc"][0], pi["usbc"][1] + 2.6 * 0.8 + 0.6, 0.8)
+    lay, a = rail_layout(40, 135, plugged=False, pi=pt,
+                         pi_via=([(170, 116), (222, 114), (231, 140)], [(110, 163), (172, 163), (188, 134), (230, 132), (239, 142)]))
     su_svg, su = put(supply(), 14, 74)
     b += su_svg + barrel_plug(a["ad"]["socket"][0] + 4, a["ad"]["socket"][1], [su["cable"], (56, 96), (30, 116), (24, 135)])
     b += lay
@@ -399,14 +413,11 @@ def cover():
     rp, rm = a["rp"], a["rm"]
     b += cable([rp["s1"], (rp["s1"][0], 116), (180, 116), (pc["vplus"][0] - 2, 128), pc["vplus"]], RED)
     b += cable([rm["s1"], (rm["s1"][0], 153), (200, 142), (pc["gnd"][0] + 3, 139), pc["gnd"]], BLACK)
-    pi_svg, pi = put(pi4(True), 228, 62, 0.62)
-    pt_svg, pt = put(pigtail(), pi["usbc"][0], pi["usbc"][1] + 2.6 * 0.8 + 0.6, 0.8)
-    b += cable([rp["s3"], (rp["s3"][0], 112), (200, 108), (pt["plus"][0], 122), pt["plus"]], RED, 1.1)
-    b += cable([rm["s3"], (rm["s3"][0], 152), (216, 136), (pt["minus"][0] + 5, 127), pt["minus"]], BLACK, 1.1)
     b += pc_svg + pi_svg + pt_svg
     b += caption(31, 106, "supply", 3, "middle") + caption(rp["s0"][0] - 2, 91, "the rail", 3, "start", "bold")
     b += caption(pc["vplus"][0] + 3, 183, "servo board", 3, "middle") + caption(262, 58, "Pi", 3, "middle", "bold")
     b += caption(256, 120, "USB-C lead", 2.8, "start")
+    b += caption(a["y"][0], a["y"][1] + 9, "Y", 2.8, "middle", "bold") + caption(244, 146, "the Pi's\nown pair", 2.8, "start", "bold")
     page("Riley · the power rail", b)
 
 
@@ -509,10 +520,14 @@ def step2():
 # ===================================================================== step 3
 def step3():
     b = panel(12, 34, 273, 108, 1)
-    lay, a = rail_layout(42, 96)
-    b += lay + plug_icon(270, 50, False)
-    b += caption(18, 126, "Red: the adapter's + → the fuse → the + connector.     Black: the adapter's − → the GND connector.\n"
-                          "Short wires, about 10 cm each. Push the 4 A fuse into its holder.", 3.3)
+    pt_svg, pt = put(pigtail(), 222, 62)
+    lay, a = rail_layout(42, 96, pi=pt, pi_via=([(180, 92), (206, 104)], [(110, 120), (190, 121), (214, 112)]))
+    b += lay + pt_svg + plug_icon(270, 50, False)
+    b += caption(a["y"][0], a["y"][1] + 8, "Y", 3, "middle", "bold")
+    b += caption(234, 100, "USB-C lead:\nNOT in the Pi yet", 2.8, "start", "bold")
+    b += caption(18, 126, "Red: the adapter's + → the fuse → a soldered Y → the + connector AND the USB-C lead's +.\n"
+                          "Black: the adapter's − screw holds two wires: one to the GND connector, one to the lead's −.\n"
+                          "Short, thick (20 AWG) wires, about 10 cm each. The Pi's pair never touches the lever connectors.", 3.1)
     # the join, in three little pictures
     b += panel(12, 146, 273, 49, 2)
     x0 = 30
@@ -536,15 +551,16 @@ def step3():
                 b += path(f"M{f(bx + 30 + j * 8)},{f(162)} q-1.5,-2.5 0,-5 q1.5,-2.5 0,-5", sw=0.6, stroke=BAD)
             b += ok(bx + 66, 160, 3.6)
             b += caption(bx, 186, "Slide it over the join, heat it.", 3)
-    b += text(270, 186, "or put the fuse's\nleads straight into\nthe connectors", 2.6, "end", "normal", DARK)
+    b += text(282, 182, "The Y is the same,\nwith three ends:\nthe fuse's lead and\nboth red wires.", 2.6, "end", "normal", DARK)
     page("The fuse and the rail", b, 3)
 
 
 # ===================================================================== step 4
 def step4():
     b = panel(12, 34, 273, 161)
-    lay, a = rail_layout(42, 120, plugged=True)
-    b += lay
+    pt_svg, pt = put(pigtail(), 196, 58)
+    lay, a = rail_layout(42, 120, plugged=True, pi=pt, pi_via=([(160, 110), (185, 100)], [(110, 142), (180, 140), (192, 100)]))
+    b += lay + pt_svg
     me_svg, me = put(meter("5.08"), 218, 104)
     b += me_svg + probe(me["v"], a["rp"]["t4"], RED) + probe(me["com"], a["rm"]["t4"], INK)
     b += plug_icon(270, 50, True) + ok(258, 168)
@@ -599,17 +615,20 @@ def step6():
     b += rect(38, 140, 24, 16, "#fff", 2.5) + cable([(50, 140), (50, 130), (pi["usbc"][0], 124), pi["usbc"]], "#e8e8e8", 1.4)
     b += no(70, 138) + text(50, 165, "official charger", 2.8, "middle")
     b += caption(18, 178, "Shut Riley down properly.\nUnplug the official charger:\nit's not needed any more.", 3.1)
-    # 2: lead on the rail, measure before it goes in
-    rp_svg, rp = put(wago("+"), 116, 54, 0.9)
-    rm_svg, rm = put(wago("GND"), 116, 74, 0.9)
+    # 2: the lead was wired in step 3; measure before it goes in
+    fu_svg, fu = put(fuse(22, False), 110, 58)
+    ad_svg, ad = put(barrel_adapter(), 112, 76, 0.8)
     pt_svg, pt = put(pigtail(), 140, 100)
-    b += cable([rp["s0"], (rp["s0"][0], 70), (110, 82), (111, 120), (124, 142), (pt["plus"][0], 140), pt["plus"]], RED)
-    b += cable([rm["s0"], (rm["s0"][0], 96), (124, 128), (134, 146), (pt["minus"][0] + 3, 141), pt["minus"]], BLACK)
-    b += rp_svg + rm_svg + pt_svg
+    b += cable([fu["b"], (138, 58), (150, 54)], RED) + text(152, 54.6, "to the + rail", 2.4)
+    b += cable([(128, 58), (122, 66), (107, 82), (108, 122), (120, 146), (pt["plus"][0], 140), pt["plus"]], RED)
+    b += cable([ad["minus_in"], (138, 86), (150, 84)], BLACK) + text(152, 84.6, "to GND", 2.4)
+    b += cable([(ad["minus_in"][0], ad["minus_in"][1] + 0.8), (136, 92), (128, 128), (134, 146), (pt["minus"][0] + 3, 141), pt["minus"]], BLACK)
+    b += rect(124, 55.8, 8, 4.4, "#222", 1.6) + text(128, 52.5, "Y", 2.6, "middle", "bold")
+    b += fu_svg + ad_svg + pt_svg + text(110, 54, "fuse", 2.4)
     me_svg, me = put(meter("5.08"), 162, 112, 0.6)
     b += me_svg + probe(me["v"], pt["plus_screw"], RED) + probe(me["com"], pt["minus_screw"], INK)
     b += plug_icon(184, 50, True) + ok(160, 90, 3.6)
-    b += caption(110, 178, "USB-C lead: + to red, − to black.\nPlug in and measure 5 V at its\nscrews BEFORE it goes in the Pi.", 3.1)
+    b += caption(110, 178, "Wired in step 3, on its own pair.\nPlug in and measure 5 V at its\nscrews BEFORE it goes in the Pi.", 3.1)
     # 3: into the Pi
     pi_svg, pi = put(pi4(True), 204, 62, 0.88)
     pt_svg, pt = put(pigtail(), 214, 126)

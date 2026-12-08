@@ -1430,10 +1430,10 @@ You can run the body on any computer, using a recording instead of a microphone:
 cd pi && python -m bolt_body.main --mic-file test.wav --speaker-folder out/
 ```
 
-### The wake word: "Hey Bolt"
+### The wake word: "Hey Riley"
 
 "Hey Bolt" is a **custom model**: openWakeWord trains it from computer-generated voices
-saying "Hey Bolt" in thousands of different ways, mixed with background noise and room
+saying "Hey Riley" in thousands of different ways, mixed with background noise and room
 echo. It's done in Google Colab (free, in your browser, with a graphics card).
 
 **Training it**
@@ -1441,7 +1441,7 @@ echo. It's done in Google Colab (free, in your browser, with a graphics card).
    version** with **Python 3.12** (the newest Python breaks the training tools).
 2. Paste all of `pi/training/train_wake_word_colab.py` into ONE cell and press ▶.
    Allow Google Drive when asked. Keep the tab open and click in it now and then.
-3. It ends with `DONE!`, and `hey_bolt.onnx` lands in Google Drive (`bolt_wake_word`).
+3. It ends with `DONE!`, and `hey_riley.onnx` lands in Google Drive (`bolt_wake_word`).
 
 **Why that file has so many fixes in it:** the example notebook it's based on was
 written for older versions of a dozen tools, and several have changed since (Python,
@@ -1451,9 +1451,9 @@ bottom up.
 
 **Putting it on the Pi**
 ```bash
-scp ~/Downloads/hey_bolt.onnx your-username@YOUR-PI-IP:~/robotFriend/pi/
+scp ~/Downloads/hey_riley.onnx your-username@YOUR-PI-IP:~/robotFriend/pi/
 ```
-Then in `pi/bolt.env`: `WAKE_MODEL=/home/your-username/robotFriend/pi/hey_bolt.onnx`, and
+Then in `pi/bolt.env`: `WAKE_MODEL=/home/your-username/robotFriend/pi/hey_riley.onnx`, and
 `sudo systemctl restart bolt-body`.
 
 **Tuning it with the log.** `journalctl -u bolt-body -f` shows two kinds of line:
