@@ -876,6 +876,10 @@ byte for byte, the USB stick, every system file (debsums), her code (git fsck), 
 log, and her parts (sound card, servo board, screen bus, camera, dimming chip, the mini PC). Riley is
 stopped while it runs and started again after. Run it on any new Pi before trusting it.
 
+A **WARN** isn't a fault: "got too hot" means the Pi reached its 80 °C soft limit and slowed itself
+down (the power was fine). On a bare Pi with no heatsink that's normal under full load; inside her
+head, fit a heatsink or fan. Only *low voltage* counts as a power FAIL.
+
 **Why it exists:** in December 2026 her first Pi 4 had a faulty memory data line. One bit flipped now
 and then, but only when it worked hard: downloads arrived damaged, git files went corrupt, a system
 copy onto a USB stick wouldn't start. Every quiet test passed. Copying a 300 MB file and comparing it

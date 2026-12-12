@@ -9,11 +9,28 @@
 # happens. Riley is stopped while it runs (so nothing else uses the memory), then started again.
 set -uo pipefail
 QUICK=$([ "${1:-}" = "quick" ] && echo 1 || echo 0)
-PASS=0; FAIL=0
+PASS=0; FAIL=0; WARN=0
 pass() { echo "  PASS  $*"; PASS=$((PASS + 1)); }
 fail() { echo "  FAIL  $*"; FAIL=$((FAIL + 1)); }
+warn() { echo "  WARN  $*"; WARN=$((WARN + 1)); }
 need() { command -v "$1" >/dev/null || sudo apt-get install -y -qq "$2" >/dev/null; }
 throttle() { vcgencmd get_throttled | cut -d= -f2; }
+# LESSON: get_throttled is a set of yes/no flags packed into one number, not one "problem" code.
+# Each flag has a bit: bit 0 = the voltage is low now, bit 16 = it has been low since start-up.
+# Bit 3 = too hot now, bit 19 = got too hot since start-up (the Pi 4 slows itself at 80 C).
+# Bits 1, 2, 17, 18 mean "slowed down", which low voltage OR heat can cause. So we read each flag.
+# e.g. 0x80000 is only bit 19: it got hot, the power was fine.
+low_volts() { [ $(( $1 & 0x10001 )) != 0 ]; }       # low voltage, now or since start-up
+too_hot()   { [ $(( $1 & 0x80008 )) != 0 ]; }       # hit the soft temperature limit
+check_power() {                                     # $1 = the reading, $2 = when ("since start-up", "under load")
+    if low_volts "$1"; then
+        fail "power dipped $2 ($1): the supply or its wiring (see LEARN.md, power)"
+    else
+        pass "no power problems $2 ($1)"
+    fi
+    too_hot "$1" && warn "got too hot $2 ($1): $(vcgencmd measure_temp | cut -d= -f2). Fit a heatsink or fan"
+    return 0
+}
 
 echo "== Riley health check ($([ $QUICK = 1 ] && echo quick || echo full)) =="
 need memtester memtester; need stress-ng stress-ng; need debsums debsums
@@ -21,7 +38,7 @@ sudo systemctl stop bolt-body 2>/dev/null; trap 'sudo systemctl start bolt-body 
 before=$(throttle)
 
 echo "-- Power and temperature"
-[ "$before" = "0x0" ] && pass "no power problems since start-up ($before)" || fail "power problems since start-up: $before (see LEARN.md, power)"
+check_power "$before" "since start-up"
 echo "     $(vcgencmd measure_temp), $(vcgencmd measure_volts core)"
 
 echo "-- Memory (memtester: writes patterns and reads them back)"
@@ -36,14 +53,16 @@ fi
 
 echo "-- The chip and memory under full load (stress-ng, checking its own answers)"
 secs=$([ $QUICK = 1 ] && echo 30 || echo 300)
+# stress-ng tags its own problems "fail:" or "error:" and ends with a "failed: N" count. Searching for
+# the bare word "fail" matched "failed: 0" on every good run, so we read those exact markers instead.
 if stress-ng --cpu 4 --vm 2 --vm-bytes 25% --verify --timeout "${secs}s" --metrics-brief > /tmp/stress.log 2>&1 \
-        && ! grep -qiE "fail|error|corrupt" /tmp/stress.log; then
+        && ! grep -qE "^stress-ng: (fail|error):|failed: [1-9]|corrupt" /tmp/stress.log; then
     pass "all 4 cores and memory busy for ${secs} s, every answer checked"
 else
     fail "load test found mistakes (see /tmp/stress.log)"
 fi
 during=$(throttle)
-[ "$during" = "0x0" ] && pass "power held up under full load" || fail "power dipped under load ($during): the supply or its wiring"
+check_power "$during" "under load"
 echo "     after load: $(vcgencmd measure_temp)"
 
 echo "-- Storage: copies must come back byte for byte"
@@ -86,5 +105,5 @@ ls /sys/class/pwm/pwmchip*/pwm0 >/dev/null 2>&1 && pass "screen dimming chip (PW
 ping -c1 -W3 "$(grep -oP 'BRAIN_URL=https?://\K[^:/]+' ~/robotFriend/pi/bolt.env 2>/dev/null || echo 192.168.4.58)" >/dev/null 2>&1 \
     && pass "the mini PC (her brain) answers on the network" || fail "can't reach the mini PC"
 
-echo "== $PASS passed, $FAIL failed =="
+echo "== $PASS passed, $FAIL failed, $WARN warnings =="
 [ "$FAIL" = 0 ] && echo "Everything checked out." || echo "Fix the FAILs above, starting with the first."
