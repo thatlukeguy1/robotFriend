@@ -867,6 +867,10 @@ pin 32, then in `/boot/firmware/config.txt` change `dtparam=audio=on` to `dtpara
 headphone socket shares that chip; Riley's sound goes through her own card) and add
 `dtoverlay=pwm,pin=12,func=4`. In `bolt.env`: `SCREEN_BACKLIGHT_PWM=hardware`. Restart.
 
+**All three go together** (wire on 32, config.txt lines, `bolt.env` line). Any one on its own
+gives a dark screen. If you rebuild the Pi or move the wire back to 16, comment out
+`SCREEN_BACKLIGHT_PWM` too.
+
 ### A full health check
 
 `bash ~/robotFriend/pi/healthcheck.sh` checks every part of the Pi and prints PASS or FAIL for each
@@ -1059,7 +1063,10 @@ mood the face already shows gets a matching head movement.
   Changes under 3° are ignored and bigger ones go half way at a time, so she settles on you instead
   of hunting from side to side. Lose you for 8 s and she comes back to the middle. Only face
   POSITIONS are found (not who), and no picture leaves the Pi. `HEAD_FOLLOW=off` turns it off;
-  `HEAD_FOLLOW_REVERSE=1` if she turns away from you.
+  `HEAD_FOLLOW_REVERSE=1` if she turns away from you. **But check the camera first:** if
+  it's mounted upside down in her head, the picture is flipped too, and that's what makes her
+  turn the wrong way. Fix that with `CAMERA_ROTATION=180` and keep `HEAD_FOLLOW_REVERSE=0`
+  (using both cancels out, and she turns away again). On Riley the camera IS upside down.
 * **Looking round for you** (`search()` in `head.py`): if you've spoken and the camera can't see
   a face (two pictures in a row), she slowly sweeps her head 60° one way, then the other, then back (a sine wave, so she's
   slowest at the ends where the camera gets its best look). The moment a face turns up, the sweep
@@ -1095,6 +1102,13 @@ have even arrived. Read the LESSONs at the top of each file in `pi/bolt_body/`:
 **Privacy:** nothing leaves the Pi until it hears the wake word. Only what you
 say *after* the wake word is sent, and only to your mini PC.
 
+**Which machine?** From here on, every command box starts with a comment saying where
+to type it: `# PI` (Riley's Raspberry Pi), `# MINI PC` (the brain, luke-MINI-S) or
+`# LUKE'S PC` (your Ubuntu computer). A `#` line is ignored if you paste it, so copy the
+whole box. If the prompt in your terminal doesn't match the label, stop: the same
+command can do very different things on a different machine (a disk called `sda` on one
+is the main drive on another).
+
 ### Setting up the Pi (when it arrives)
 
 1. **Flash the SD card** with **Raspberry Pi Imager** (free, from raspberrypi.com) on
@@ -1108,23 +1122,39 @@ say *after* the wake word is sent, and only to your mini PC.
    This is the "headless" setup: no screen or keyboard needed.
 2. Put the card in the Pi, power it on, wait two minutes, then from the mini PC:
 ```bash
+# MINI PC
 ssh your-username@bolt.local
 ```
 3. On the Pi:
 ```bash
+# PI
 sudo apt install -y git && git clone https://github.com/thatlukeguy1/robotFriend.git
 ```
 ```bash
+# PI
 bash robotFriend/pi/install.sh
 ```
 4. Edit `robotFriend/pi/bolt.env`: check `BRAIN_URL`, and put the brain's key in
    `BOLT_KEY` (see "The Pi's key" above). Then restart and watch Bolt's body run:
 ```bash
+# PI
 sudo systemctl restart bolt-body
 ```
 ```bash
+# PI
 journalctl -u bolt-body -f
 ```
+
+**Be patient: Riley takes about 2 minutes to start** (after a reboot or a restart).  A
+blank screen and a quiet log for the first minute or two is normal. Only start
+troubleshooting if nothing has happened after 3 minutes.
+
+**Rebuilding on a fresh SD card?** `install.sh` doesn't do everything. Three things live
+outside the `robotFriend` folder and have to be done again by hand, or she won't work:
+- the sound lines in `/boot/firmware/config.txt` (see "Telling the Pi about BOTH" below),
+- **`/etc/asound.conf`** (see "Making it everyone's default" below). Without it `bolt-body`
+  crash-loops with **"Invalid sample rate"**,
+- `pi/bolt.env`, `hey_riley.onnx` and your taught faces (copy them back from a backup).
 
 Wiring the microphone is a separate step, for when it arrives. The speaker
 amplifier comes first, below, with your first soldering.
@@ -1161,7 +1191,7 @@ the perfect first job: small, cheap if it goes wrong, and you'll hear if it work
 | BCLK | pin 12 (GPIO 18) | the "beat": one tick per bit of sound |
 | LRC | pin 35 (GPIO 19) | says "left" or "right" sample |
 | DIN | pin 40 (GPIO 21) | the sound itself, as numbers |
-| GAIN, SD | leave empty | default volume, and both channels mixed together |
+| GAIN, SD | **leave empty** | default volume, and both channels mixed together. Don't wire GAIN to anything: on the rebuild, a wire on GAIN made the speaker go completely silent, and taking it off fixed it |
 
 Speaker **+** and **−** go to the amp's two speaker terminals (red wire to +).
 
@@ -1171,6 +1201,7 @@ voltage and drives the speaker. No analogue wiring, so no hiss.
 
 **Telling the Pi about the amp**
 ```bash
+# PI
 sudo nano /boot/firmware/config.txt
 ```
 At the bottom, add this line, save (Ctrl+O, Enter, Ctrl+X) and reboot:
@@ -1178,13 +1209,16 @@ At the bottom, add this line, save (Ctrl+O, Enter, Ctrl+X) and reboot:
 dtoverlay=max98357a
 ```
 ```bash
+# PI
 sudo reboot
 ```
 Then check it's there and play a test voice:
 ```bash
+# PI
 aplay -l
 ```
 ```bash
+# PI
 speaker-test -D plughw:CARD=MAX98357A -c 2 -t wav -l 1
 ```
 You should hear "front left… front right". If `aplay -l` shows a different card
@@ -1218,6 +1252,7 @@ Two wires on one Pi pin: use a breadboard, or a jumper wire with a "Y" splice.
 **Telling the Pi about BOTH.** The amp-only line can't record, so swap it for one
 that does both (it was made for Google's voice kit, which used these same chips):
 ```bash
+# PI
 sudo nano /boot/firmware/config.txt
 ```
 Change `dtoverlay=max98357a` to:
@@ -1225,16 +1260,20 @@ Change `dtoverlay=max98357a` to:
 dtoverlay=googlevoicehat-soundcard
 ```
 ```bash
+# PI
 sudo reboot
 ```
 Check the new card's name, then record five seconds and play it back:
 ```bash
+# PI
 arecord -l
 ```
 ```bash
+# PI
 arecord -D plughw:CARD=sndrpigooglevoi -c 1 -r 16000 -f S16_LE -d 5 test.wav
 ```
 ```bash
+# PI
 aplay -D plughw:CARD=sndrpigooglevoi test.wav
 ```
 If the card name is different, use the one `arecord -l` shows, here and below.
@@ -1242,8 +1281,11 @@ If the card name is different, use the one `arecord -l` shows, here and below.
 **Making it everyone's default, with a converter.** The card itself only works
 at one speed (48,000 samples a second, in stereo). Bolt listens at 16,000 in mono
 and Piper speaks at 22,050. ALSA's **plug** layer converts between them, so we
-make "plug + this card" the Pi's default sound device:
+make "plug + this card" the Pi's default sound device.
+**A fresh SD card doesn't have this file**: if `journalctl -u bolt-body` says
+**"Invalid sample rate"**, this is what's missing.
 ```bash
+# PI
 sudo nano /etc/asound.conf
 ```
 ```
@@ -1287,17 +1329,23 @@ Wire it with the Pi **off** (USB sockets on your right, counting from the left):
 | DC | 18 | edge row, 9th |
 | SDI (MOSI) | 19 | inner row, 10th |
 | SCK | 23 | inner row, 12th |
-| LED | **32 (GPIO 12)** | edge row, 16th: the Pi's PWM chip, for flicker-free dimming (needs the config.txt lines in "Dimming without flicker"). It was on 16 (GPIO 23) before; that works too, but flickers when dimmed |
+| LED | **16 (GPIO 23)** | edge row, 8th. This is the default, and what Riley uses now. (Pin 32, GPIO 12, gives flicker-free dimming, but ONLY after the setup in "Dimming without flicker". Move the wire and change the settings together, never one without the other) |
 
 Switch on SPI and test it:
 ```bash
+# PI
 sudo apt install -y python3-spidev && sudo raspi-config nonint do_spi 0 && sudo reboot
 ```
 ```bash
+# PI
 cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.screen test
 ```
 - **Completely dark:** no power: check VCC, GND and LED with the multimeter (5 V and 3.3 V).
-- **Dark, but she still talks:** the program is fine; the LED (backlight) wire is off pin 16.
+- **Dark, but she still talks:** the program is fine; the LED (backlight) wire and the settings
+  disagree. Wire on pin 16? Then `bolt.env` must **not** have `SCREEN_BACKLIGHT_PWM=hardware`
+  (put a `#` in front of it). Wire on pin 32? Then you need that line AND the config.txt lines
+  in "Dimming without flicker". (This is exactly what happened on the rebuild: the restored
+  `bolt.env` still said `hardware`, but the wire was on pin 16.)
 - **Flickering fast:** the LED wire is on the wrong pin, usually pin 18 (DC) next door, which
   switches thousands of times a second while the screen draws.
 - **White but no picture:** the data isn't arriving: beep-test CS, RESET, DC, SDI and SCK.
@@ -1343,12 +1391,14 @@ The touch chip gets its power from the screen's own VCC and GND, so no extra pow
 password. Run `bash ~/robotFriend/pi/install.sh` again, or just:
 
 ```bash
+# PI
 echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl start bolt-body, /usr/bin/systemctl stop bolt-body, /usr/bin/systemctl restart bolt-body, /usr/bin/systemctl poweroff" | sudo tee /etc/sudoers.d/bolt-body && sudo chmod 440 /etc/sudoers.d/bolt-body && sudo visudo -c
 ```
 
 **Test it** (stop Riley first so the test can use the wire):
 
 ```bash
+# PI
 sudo systemctl stop bolt-body
 cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.touch test
 ```
@@ -1361,6 +1411,7 @@ Then compare the two "pull-up" settings (stop Riley first, as above). It counts 
 taps both ways, and checks for touches that happen by themselves:
 
 ```bash
+# PI
 cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.touch compare
 ```
 
@@ -1416,6 +1467,7 @@ loop at the neck (never a sharp fold), and clip it either side of the joint.
 **Setting it up and testing** (on the Pi):
 
 ```bash
+# PI
 sudo apt install -y python3-picamera2
 sudo systemctl stop bolt-body
 cd ~/robotFriend/pi && .venv/bin/python -m bolt_body.camera test
@@ -1424,7 +1476,8 @@ sudo systemctl start bolt-body
 
 The test saves a photo to `~/riley-photo.jpg` and then reports movement for 20 seconds
 (keep still, then wave). If the photo is upside down, put `CAMERA_ROTATION=180` in
-`bolt.env`. In the Studio's **Body** tab: **screen on when she sees you** (on/off) and
+`bolt.env` (Riley's camera is, so hers says 180). That also makes her turn the right way to
+follow you: don't use `HEAD_FOLLOW_REVERSE` for an upside-down camera. In the Studio's **Body** tab: **screen on when she sees you** (on/off) and
 **how small a movement** counts.
 
 Seeing you keeps her SCREEN on, but not her eyes open: she still dozes off after the
@@ -1434,6 +1487,7 @@ there. Saying her name or tapping the screen wakes her up.
 You can run the body on any computer, using a recording instead of a microphone:
 
 ```bash
+# LUKE'S PC
 cd pi && python -m bolt_body.main --mic-file test.wav --speaker-folder out/
 ```
 
@@ -1458,6 +1512,7 @@ bottom up.
 
 **Putting it on the Pi**
 ```bash
+# LUKE'S PC
 scp ~/Downloads/hey_riley.onnx your-username@YOUR-PI-IP:~/robotFriend/pi/
 ```
 Then in `pi/bolt.env`: `WAKE_MODEL=/home/your-username/robotFriend/pi/hey_riley.onnx`, and
@@ -1782,30 +1837,77 @@ use in an automation ("tell me if Riley's been unavailable for 10 minutes").
 
 How it works is in `pi/bolt_body/ha_sensors.py` (the lesson at the top explains MQTT).
 
+### How it's set up at home
+
+Home Assistant runs in **Docker** on the mini PC, so there are **no add-ons** (the
+"Mosquitto broker add-on" you'll see in most guides doesn't exist here). Instead the
+**broker** (the post office that MQTT messages go through) is its own Docker container:
+
+| | |
+|---|---|
+| Container name | `mosquitto` (image `eclipse-mosquitto`) |
+| Runs on | the mini PC, `luke-MINI-S`, 192.168.4.59, port 1883 |
+| Its settings | `/mosquitto/config/mosquitto.conf` (inside the container) |
+| Its passwords | `/mosquitto/config/passwd`, named by `password_file` in that settings file |
+
+Neither the `mosquitto` nor the Home Assistant container is in this repo's `compose.yaml`:
+they're set up separately on the mini PC.
+
+**LESSON: two separate lists of passwords.** Mosquitto keeps its OWN list of users and
+passwords in that `passwd` file. Home Assistant's users (Settings → People → Users) have
+nothing to do with it: changing a Home Assistant password does NOT change an MQTT one, and a
+Home Assistant user can't log in to MQTT. Riley's Pi logs in to Mosquitto as **`sysriley`**.
+
 ### Setting it up (once)
 
-1. **The broker.** Home Assistant → Settings → Add-ons → Add-on store → **Mosquitto broker**
-   → Install → Start. Home Assistant then offers to set up the **MQTT** integration: say yes.
-   (Skip this if you already use MQTT.)
-2. **A user just for Riley.** Settings → People → **Users** tab → Add user: name `riley`,
-   a long password, **not** an administrator, and tick "Can only log in from the local
-   network". The Mosquitto add-on lets Home Assistant users log in to it.
-3. **On the Pi**, add these to `pi/bolt.env` (type the password in there, nowhere else):
+1. **Give Riley an MQTT user** (or reset its password; it's the same command). The `-it`
+   lets it ask you for the password twice:
 
 ```bash
+# MINI PC
+docker exec -it mosquitto mosquitto_passwd /mosquitto/config/passwd sysriley
+```
+
+```bash
+# MINI PC
+docker restart mosquitto
+```
+
+   Mosquitto only reads the password file when it starts, hence the restart.
+
+2. **On the Pi**, add these to `pi/bolt.env` (type the password in there, nowhere else).
+   `MQTT_HOST` is the mini PC, because that's where Mosquitto runs:
+
+```bash
+# PI
 nano ~/robotFriend/pi/bolt.env
 ```
 
 ```
-MQTT_HOST=192.168.4.x     (Home Assistant's address)
+MQTT_HOST=192.168.4.59
 MQTT_PORT=1883
-MQTT_USER=riley
-MQTT_PASSWORD=the-long-password
+MQTT_USER=sysriley
+MQTT_PASSWORD=the-password-from-step-1
 ```
 
-4. Run the update as usual (`pi/update.sh`). The log should say
-   `(Home Assistant sensors: connected to MQTT)`, and within a minute **Riley** appears in
-   Settings → Devices & services → MQTT.
+3. **Test the login before blaming Riley's code.** This sends one message by hand, using the
+   same settings Riley will. No output means it worked; `Not authorized` means the user name
+   or password doesn't match the `passwd` file (go back to step 1):
+
+```bash
+# PI
+for v in MQTT_HOST MQTT_USER MQTT_PASSWORD; do export $v="$(grep "^$v=" ~/robotFriend/pi/bolt.env | cut -d= -f2-)"; done
+mosquitto_pub -h "$MQTT_HOST" -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t test -m hi
+```
+
+   (The first line copies the three MQTT settings out of `bolt.env` into the terminal, so
+   `$MQTT_HOST` and friends have values. If `mosquitto_pub` isn't found: `sudo apt install -y mosquitto-clients`.)
+
+4. Run the update as usual (`pi/update.sh`). Give her the usual 2 minutes to start. The log
+   should say `(Home Assistant sensors: connected to MQTT)`, and within a minute **Riley**
+   appears in Home Assistant under Settings → Devices & services → MQTT. (Home Assistant's
+   MQTT integration has to be pointed at the same broker, 192.168.4.59, with an MQTT user of
+   its own from the `passwd` file.)
 
 `update.sh` also makes `bolt.env` readable by you only, as it now holds two passwords.
 

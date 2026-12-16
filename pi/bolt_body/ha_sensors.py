@@ -25,8 +25,8 @@ awake, talking): nothing she hears or sees.
 
 Turn it on in pi/bolt.env (see LEARN.md, "Riley's Pi in Home Assistant"):
 
-    MQTT_HOST=192.168.4.x        (Home Assistant's address)
-    MQTT_USER=riley
+    MQTT_HOST=192.168.4.59       (the mini PC, where the mosquitto container runs)
+    MQTT_USER=sysriley           (a Mosquitto user, not a Home Assistant one)
     MQTT_PASSWORD=...            (never paste it anywhere else)
 """
 
