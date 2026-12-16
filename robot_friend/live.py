@@ -23,7 +23,8 @@ MAX_SAY = 300
 ONLINE_FOR = 15.0          # a status note older than this: she's offline (or the Pi's stopped)
 STATUS_KEYS = {"state": str, "mood": str, "wifi": (int, float), "temperature": (int, float), "power": str,
                "power_dips": int, "pan": (int, float), "tilt": (int, float), "head": str, "camera": bool, "cpu": (int, float),
-               "talking_level": int, "focus_left": int, "focus_nudges": int}
+               "talking_level": int, "focus_left": int, "focus_nudges": int,
+               "sitting": int}
 WATCHED_FOR = 5.0          # the Live tab asked for the status this recently: someone's watching
 MAX_LEVELS = 120
 

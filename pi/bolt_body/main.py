@@ -331,7 +331,7 @@ class Body:
     # ---------------------------------------------- the move reminder (the decisions are in move.py)
 
     def minutes_sitting(self):
-        """For Home Assistant's "Minutes sitting" sensor."""
+        """For Home Assistant's "Minutes sitting" sensor (0 while it's switched off)."""
         return self.move.minutes_sitting(time.monotonic()) if self.move else None
 
     def can_hunt(self):
@@ -362,7 +362,10 @@ class Body:
         (every half second while she's looking round) it checks you're still there, tells move.py,
         and does what move.py decides: look round, or (via the main loop) remind you to move."""
         m, head = self.move, self.head
-        if not m or self.turning_off:
+        if not m or not m.enabled or self.turning_off:
+            if self.move_hunting is not None and getattr(head, "searching", None) is not None:
+                head.stop_search()                      # switched off mid-look
+            self.move_hunting, self.move_due = None, False
             return
         if self.move_hunting is not None:               # is her look round over?
             longest = (getattr(head, "search_passes", 2) * 4 * getattr(head, "search_range", 60)
@@ -442,7 +445,7 @@ class Body:
         answer: "I moved", "later" (or "give me 5 minutes"), "okay", or a tap. Anything else goes to
         the brain as a normal chat."""
         m, now = self.move, time.monotonic()
-        if not m or self.talking:
+        if not m or not m.enabled or self.talking:
             return
         text, minutes = m.nudge_text(now), m.minutes_sitting(now)
         m.nudged(now)
@@ -478,7 +481,7 @@ class Body:
         """Something you said (one_turn calls this): an answer to a move reminder? Then she deals with
         it here, and the brain isn't asked. Only short answers, soon after a reminder, count."""
         m = self.move
-        if not m or not m.waiting_for_answer(time.monotonic()):
+        if not m or not m.enabled or not m.waiting_for_answer(time.monotonic()):
             return False
         from .move import answer_kind
         kind = answer_kind(text)
@@ -526,7 +529,7 @@ class Body:
         status["talking_level"] = int(self.speech_level())
         if self.focus:
             status["focus_left"], status["focus_nudges"] = self.focus.left(time.monotonic()), self.focus.nudges
-        if self.move:
+        if self.move and self.move.enabled:
             status["sitting"] = self.move.minutes_sitting(time.monotonic())
         return status
 
@@ -741,6 +744,14 @@ class Body:
         self.face.sleep_screen = s.get("sleep_screen", "both")
         self.face.night = ((s.get("quiet_from", 23), s.get("quiet_until", 7), s.get("night_brightness", 25) / 100)
                            if s.get("night_dim", "on") == "on" else None)
+        quiet = (s.get("quiet_from", 23), s.get("quiet_until", 7)) if s.get("move_quiet", "on") == "on" else (0, 0)
+        if self.move and self.move.set(                        # the move reminder (move.py)
+                enabled=s.get("move_reminder", "on") == "on", sit_minutes=s.get("move_sit_minutes", 45),
+                break_minutes=s.get("move_break_minutes", 2), snooze_minutes=s.get("move_snooze_minutes", 10),
+                repeat_minutes=s.get("move_repeat_minutes", 10), quiet=quiet):
+            m = self.move
+            print(f"   (move: settings: {'on' if m.enabled else 'off'}, {m.sit / 60:g} min sitting, {m.brk / 60:g} min "
+                  f"break, snooze {m.snooze_minutes:g}, ask again {m.repeat / 60:g}, quiet {m.quiet})", flush=True)
         self.face.clock_hours = s.get("clock_format", "24")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:
             print(f"   ({self.load_acks(s['replies'])} wake-word replies ready)", flush=True)
@@ -1078,7 +1089,7 @@ class Body:
                 self.touched.clear()
                 if self.turning_off:
                     pass
-                elif self.move and self.move.waiting_for_answer(time.monotonic(), window=MOVE_TAP_SECONDS):
+                elif self.move and self.move.enabled and self.move.waiting_for_answer(time.monotonic(), window=MOVE_TAP_SECONDS):
                     self.talking = True                 # a tap just after a move reminder = "I moved"
                     try:
                         self.move_answer("moved", how="a tap")
@@ -1157,10 +1168,9 @@ def main():
             print(f"   (recognises {len(body.face_people)} face(s): {', '.join(body.face_people)})", flush=True)
         print("   (camera ready: looks when asked, wakes when it sees someone)", flush=True)
         from .move import from_env as move_reminder
-        body.move = move_reminder()
-        if body.move:
-            m = body.move
-            print(f"   (move: reminder on: {m.sit / 60:g} min sitting -> a nudge, {m.brk / 60:g} min away = a break,"
+        body.move = m = move_reminder()
+        if m:
+            print(f"   (move: reminder {'on' if m.enabled else 'off'}: {m.sit / 60:g} min sitting -> a nudge, {m.brk / 60:g} min away = a break,"
                   f" watching {m.person or 'anyone'}, quiet {m.quiet[0]}:00-{m.quiet[1]}:00)", flush=True)
         threading.Thread(target=body.watch_camera, daemon=True).start()
     if body.touch:

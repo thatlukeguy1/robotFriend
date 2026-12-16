@@ -1936,6 +1936,10 @@ Like the Uno R3 desk reminder, but Riley's camera is the sensor. The decisions a
 6. She keeps quiet while you're talking to her, during focus mode, and in quiet hours
    (`MOVE_QUIET_FROM` 23 until `MOVE_QUIET_UNTIL` 7).
 
+**In the Studio:** the Body tab has a **Move reminder** group (on/off, sitting time, break, snooze,
+ask again, quiet at night), applied within 30 seconds with no restart. Once you've saved the Body tab,
+those win over `bolt.env`. The Live tab shows **Sitting** (minutes) as it counts.
+
 `MOVE_PERSON=Luke` makes only your taught face count (slower, and it needs `faces enroll`).
 To try it quickly, put `MOVE_SIT_MINUTES=2` and `MOVE_BREAK_MINUTES=1` in `bolt.env`, restart, and
 watch: `journalctl -u bolt-body -f | grep move`. Put them back afterwards!

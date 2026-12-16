@@ -18,6 +18,7 @@
     wifi: (s) => s.wifi == null ? "–" : `${s.wifi} dBm`,
     temperature: (s) => s.temperature == null ? "–" : `${s.temperature} °C`,
     power: (s) => s.power == null ? "–" : (s.power_dips ? `${s.power} · ${s.power_dips} dips` : s.power),
+    sitting: (s) => s.sitting == null ? "–" : `${s.sitting} min`,      // the move reminder (pi/bolt_body/move.py)
     head: (s) => s.head === "on" && s.pan != null ? `${Math.round(s.pan)}° / ${Math.round(s.tilt)}°` : (s.head || "–"),
   };
   function showStatus(s) {

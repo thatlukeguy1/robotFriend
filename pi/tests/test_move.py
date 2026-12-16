@@ -135,7 +135,25 @@ def test_settings_from_bolt_env(monkeypatch):
     monkeypatch.setenv("MOVE_SIT_MINUTES", "lots")         # a typo keeps the default
     assert move.from_env().sit == 45 * 60
     monkeypatch.setenv("MOVE_REMINDER", "off")
-    assert move.from_env() is None
+    assert move.from_env().enabled is False                # made, but off: the Studio can switch it on
+
+
+def test_the_studio_changes_it_straight_away(capsys):
+    from robot_friend_settings_stub import settings      # the settings as the brain sends them
+    body = watching_body([(140, 100, 40, 40)])
+    body.move.saw_you(0)
+    s = {**settings(), "move_sit_minutes": 30, "move_break_minutes": 5, "move_snooze_minutes": 15,
+         "quiet_from": 22, "quiet_until": 6}
+    body.apply_settings({"custom": True, "current": s})
+    m = body.move
+    assert (m.sit, m.brk, m.snooze_minutes, m.quiet, m.enabled) == (30 * MIN, 5 * MIN, 15, (22, 6), True)
+    assert "move: settings" in capsys.readouterr().out
+    body.apply_settings({"custom": True, "current": {**s, "move_quiet": "off"}})
+    assert m.quiet == (0, 0)                               # reminds at any hour
+    body.apply_settings({"custom": True, "current": {**s, "move_reminder": "off"}})
+    assert not m.enabled and m.sitting_since is None       # off: forgets who was sitting
+    body.watch_sitting(10)
+    assert m.sitting_since is None and body.live_status(type("R", (), {"now": lambda self: {}})()).get("sitting") is None
 
 
 # ------------------------------------------------------------- Riley acting on them (main.py)
@@ -144,7 +162,7 @@ class Head:
     """A pretend head that notes what it's asked to do."""
     def __init__(self, will_search=True):
         self.angle, self.searching, self.person, self.calls = {"pan": 0.0, "tilt": 0.0}, None, None, []
-        self.will_search, self.enabled = will_search, True
+        self.will_search, self.enabled, self.switches = will_search, True, {}
 
     def search(self):
         self.calls.append("search")

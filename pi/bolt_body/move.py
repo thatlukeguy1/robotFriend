@@ -35,6 +35,7 @@ Settings (pi/bolt.env):
   MOVE_PERSON=              empty = anyone sitting there counts; a taught face's name = only them
   MOVE_QUIET_FROM=23        no reminders from this hour...
   MOVE_QUIET_UNTIL=7        ...until this hour (the same hours = never quiet)
+Once you've saved the Studio's Body tab, its "Move reminder" settings win over these (like the rest).
 """
 import os
 import random
@@ -99,6 +100,7 @@ class MoveReminder:
         self.lost = lost_seconds
         self.fresh = min(FRESH_SECONDS, lost_seconds)
         self.person, self.quiet = person, quiet
+        self.enabled = True
         self.rng = rng or random.Random()
         self.sitting_since = None      # when you sat down (None = nobody's sitting there)
         self.last_seen = None          # when she last saw you
@@ -172,6 +174,26 @@ class MoveReminder:
     def minutes_sitting(self, now):
         return 0 if self.sitting_since is None else int((now - self.sitting_since) // 60)
 
+    def set(self, enabled=None, sit_minutes=None, break_minutes=None, snooze_minutes=None, repeat_minutes=None,
+            quiet=None):
+        """New settings from the Studio, straight away. Switching off forgets who was sitting.
+        Returns True if anything changed."""
+        before = (self.enabled, self.sit, self.brk, self.snooze_minutes, self.repeat, self.quiet)
+        if enabled is not None and enabled != self.enabled:
+            self.enabled = enabled
+            self.sitting_since, self.nudged_at, self.nudges, self.snoozed_until, self.answered = None, None, 0, 0.0, True
+        if sit_minutes:
+            self.sit = sit_minutes * 60
+        if break_minutes:
+            self.brk = break_minutes * 60
+        if snooze_minutes:
+            self.snooze_minutes = snooze_minutes
+        if repeat_minutes:
+            self.repeat = repeat_minutes * 60
+        if quiet is not None:
+            self.quiet = tuple(quiet)
+        return before != (self.enabled, self.sit, self.brk, self.snooze_minutes, self.repeat, self.quiet)
+
     def is_quiet(self, hour):
         return quiet_now(hour, *self.quiet)
 
@@ -188,10 +210,9 @@ def _number(name, default, low, high):
 
 
 def from_env():
-    """The reminder with bolt.env's settings, or None if MOVE_REMINDER=off."""
-    if os.environ.get("MOVE_REMINDER", "on").lower() in ("off", "0", "no", "false"):
-        return None
-    return MoveReminder(
+    """The reminder with bolt.env's settings (MOVE_REMINDER=off: made, but switched off, so the Studio
+    can switch it on)."""
+    m = MoveReminder(
         sit_minutes=_number("MOVE_SIT_MINUTES", SIT_MINUTES, 1, 240),
         break_minutes=_number("MOVE_BREAK_MINUTES", BREAK_MINUTES, 0.5, 30),
         snooze_minutes=_number("MOVE_SNOOZE_MINUTES", SNOOZE_MINUTES, 1, 120),
@@ -199,3 +220,5 @@ def from_env():
         lost_seconds=_number("MOVE_LOST_SECONDS", LOST_SECONDS, 6, 120),
         person=os.environ.get("MOVE_PERSON", "").strip(),
         quiet=(int(_number("MOVE_QUIET_FROM", QUIET_FROM, 0, 23)), int(_number("MOVE_QUIET_UNTIL", QUIET_UNTIL, 0, 23))))
+    m.enabled = os.environ.get("MOVE_REMINDER", "on").lower() not in ("off", "0", "no", "false")
+    return m

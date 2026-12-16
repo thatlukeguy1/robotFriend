@@ -88,3 +88,14 @@ def test_quiet_hours_wrap_past_midnight():
     assert [h for h in range(24) if in_quiet_hours(day_shift, at(h))] == list(range(9, 17))
     assert not any(in_quiet_hours({**DEFAULTS, "quiet_hours": "off"}, at(h)) for h in range(24))
     assert not any(in_quiet_hours({**DEFAULTS, "quiet_from": 5, "quiet_until": 5}, at(h)) for h in range(24))
+
+
+def test_move_reminder_settings_are_checked_and_shown_in_their_own_group():
+    import pytest
+    from robot_friend.body_settings import DEFAULTS, SettingsError, describe, validate
+    assert DEFAULTS["move_sit_minutes"] == 45 and DEFAULTS["move_break_minutes"] == 2 and DEFAULTS["move_reminder"] == "on"
+    assert validate({**DEFAULTS, "move_sit_minutes": 2, "move_break_minutes": 0.5})["move_sit_minutes"] == 2
+    with pytest.raises(SettingsError):
+        validate({**DEFAULTS, "move_sit_minutes": 0})
+    group = next(g for g in describe()["groups"] if g["title"] == "Move reminder")
+    assert [f["key"] for f in group["fields"]][0] == "move_reminder" and group["tab"] == "body"
