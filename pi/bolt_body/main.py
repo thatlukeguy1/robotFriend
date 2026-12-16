@@ -108,6 +108,7 @@ class Body:
         self.follow = os.environ.get("HEAD_FOLLOW", "on").lower() not in ("off", "0", "no")
         self.camera_hfov = float(os.environ.get("CAMERA_HFOV", "66"))   # Camera Module 3: 66; the Wide: 102
         self.follow_flip = os.environ.get("HEAD_FOLLOW_REVERSE", "0") in ("1", "yes", "true")
+        self.missed_faces = 0              # pictures in a row with no face (see follow_speaker)
         self.search_for_you = os.environ.get("HEAD_SEARCH", "on").lower() not in ("off", "0", "no")
         self.focus = None                  # a focus session in progress (focus.py)
         self.phone_sure = PHONE_SURE       # Studio: phone sensitivity
@@ -272,15 +273,15 @@ class Body:
         biggest face in a small picture and turns her head towards it. The camera turns WITH her
         head, so a face at the picture's edge means "turn this much MORE": its angle is where the
         head is now, plus how far off-centre the face is. Pictures never leave the Pi.
-        No face while she's listening? She looks round for you (head.py's search()), and keeps
-        checking the camera until the sweep finds you or gives up."""
+        No face while she's thinking or answering? She looks round for you (head.py's search())."""
         head = self.head
         asked = time.monotonic() < self.follow_until      # the Studio's "Follow my face" button
         if not (head and self.camera and (asked or self.follow)):
             return
-        if getattr(head, "searching", None) is not None and not self.talking:
-            head.stop_search()                          # conversation over: stop looking round
-        listening = self.talking and getattr(self.face, "state", "") in ("listening", "thinking")
+        state = getattr(self.face, "state", "")
+        if getattr(head, "searching", None) is not None and (not self.talking or state == "listening"):
+            head.stop_search()          # conversation over, or she's recording you: keep the head quiet
+        may_search = self.talking and state not in ("listening", "sleeping")
         if not asked and not self.talking:              # (all through a conversation, answering too)
             return
         if self.faces is None:                          # nobody taught yet: still find faces
@@ -296,8 +297,18 @@ class Body:
         if boxes:
             biggest = max(boxes, key=lambda b: b[2] * b[3])
             zoom = (getattr(self, "camera_view", None) or (1,))[0]   # zoomed in = a narrower view
-            head.look_at(bearing(biggest, 320, pan_now, self.camera_hfov / zoom, self.follow_flip))
-        elif listening and self.search_for_you and hasattr(head, "search") and head.search():
+            found = bearing(biggest, 320, pan_now, self.camera_hfov / zoom, self.follow_flip)
+            if getattr(head, "searching", None) is not None:
+                print(f"   (found a face at {found:+.0f} degrees: facing it)", flush=True)
+            head.look_at(found)
+            self.missed_faces = 0
+            return
+        # LESSON: one missed picture isn't "nobody's there" (a blink, a blur, turning away), so she
+        # only looks round after two in a row. And never while she's LISTENING: the servos whirr,
+        # the mic hears it, and your words get lost in the noise. She looks while she thinks and answers.
+        self.missed_faces = getattr(self, "missed_faces", 0) + 1
+        if (may_search and self.missed_faces >= 2 and self.search_for_you and hasattr(head, "search")
+                and head.search()):
             print("   (can't see anyone: looking round)", flush=True)
 
     # ---------------------------------------------- the Studio's LIVE tab (see robot_friend/live.py)

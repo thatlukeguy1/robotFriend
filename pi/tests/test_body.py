@@ -663,25 +663,46 @@ def follow_body(found):
     return body
 
 
-def test_no_face_while_listening_starts_a_look_round():
+def test_no_face_while_she_thinks_starts_a_look_round_but_never_while_she_listens():
     body = follow_body([])
+    for _ in range(5):
+        body.follow_speaker()
+    assert body.head.calls == []                                 # listening: the mic needs quiet
+    body.face.state = "thinking"
     body.follow_speaker()
-    assert body.head.calls == ["search"]
+    assert body.head.calls == ["search"]                         # after two empty pictures in a row
     body.face.state = "speaking"                                 # she's answering: keeps looking...
     body.faces.boxes = lambda picture: [(0, 100, 40, 40)]        # ...and finds you on the left
     body.follow_speaker()
     assert body.head.calls[-1][0] == "look" and body.head.calls[-1][1] > 20
 
 
-def test_the_look_round_stops_when_the_conversation_does_and_can_be_switched_off():
+def test_one_missed_picture_doesnt_start_a_look_round():
+    body = follow_body([(140, 100, 40, 40)])
+    body.face.state = "thinking"
+    body.follow_speaker()
+    body.faces.boxes = lambda picture: []                        # a blink
+    body.follow_speaker()
+    assert "search" not in body.head.calls
+
+
+def test_the_look_round_stops_when_she_listens_or_the_conversation_ends_and_can_be_switched_off():
     body = follow_body([])
+    body.face.state = "thinking"
+    body.follow_speaker(); body.follow_speaker()
+    body.face.state = "listening"                                # she asked you something: quiet
+    body.follow_speaker()
+    assert body.head.calls == ["search", "stop"]
+    body.face.state = "speaking"
     body.follow_speaker()
     body.talking = False
     body.follow_speaker()
-    assert body.head.calls == ["search", "stop"]
+    assert body.head.calls == ["search", "stop", "search", "stop"]
     body = follow_body([])
+    body.face.state = "thinking"
     body.search_for_you = False                                  # HEAD_SEARCH=off
-    body.follow_speaker()
+    for _ in range(3):
+        body.follow_speaker()
     assert body.head.calls == []
 
 

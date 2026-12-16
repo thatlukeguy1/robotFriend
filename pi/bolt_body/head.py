@@ -27,12 +27,14 @@ LESSON: being gentle with servos
 
 LESSON: looking round for you
 =============================
-The camera only sees about 66 degrees, so if you call her from the side she can't see you. When
-she wakes and no face is in view, she sweeps her head slowly one way, then the other, then back
+The camera only sees about 66 degrees, so if you call her from the side she can't see you. Once
+you've spoken and no face is in view, she sweeps her head slowly one way, then the other, then back
 to the middle (a sine wave: slow at the ends, so the camera gets a good look there). The moment
 the camera finds a face, the sweep stops and the normal following takes over. After a couple of
 sweeps with nobody found she gives up, goes back to the middle, and the pan servo goes limp as
 usual. She won't start again for a while, so she doesn't spend a whole conversation searching.
+She never sweeps while she's listening to you: servos whirr, and the mic would hear that instead
+of your words (main.py's follow_speaker stops the sweep whenever she listens).
 
 Angles are degrees from the middle. tilt + = face up. pan + = whichever way SERVO_PAN_REVERSE
 makes it (see LEARN.md: set it so + turns her to HER left).
