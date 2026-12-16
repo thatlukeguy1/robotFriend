@@ -36,6 +36,7 @@ import time
 
 from .audio import FileMicrophone, FileSpeaker, Microphone, Speaker, chime, loudness, record_until_quiet
 from .brain_link import BrainLink
+from .head import FOLLOW_HOLD   # keep facing you this long after the last sighting
 
 
 NEAR_MISS_FRAMES = 6      # quiet frames (about half a second) that end a near miss
@@ -59,11 +60,16 @@ INTERRUPT_IN_A_ROW = 2   # ...and heard this many checks in a row (her own voice
 MAX_FOLLOW_UPS = 5        # questions in a row she'll wait for answers to, before needing her name again
 QUIETEST_SPEECH = 120
 PHONE_SURE = 0.3           # focus mode: how sure the object finder must be that it's a phone (sensitivity 7)
+MOVE_TAP_SECONDS = 120     # a tap (or the button) this soon after a move reminder means "I moved"
+MOVE_ANSWER_SECONDS = 6    # how long she waits for "I moved" / "later" after a move reminder
+MOVE_LOOK_EVERY = 2.0      # seconds between checks that you're still sitting there
 
 
 def phone_sure(sensitivity):
     """Studio "phone sensitivity" 1..10 -> how sure the object finder must be: 7 = 30%, 5% a step."""
     return round(max(0.15, min(0.6, 0.65 - 0.05 * sensitivity)), 2)
+
+MOVED_REPLIES = ["Nice one! I'll start counting again.", "Good job. Your legs thank you.", "Well done! Back to it, then."]
 
 FACE_FOR = {"sleeping": "idle", "listening": "listening", "thinking": "thinking", "speaking": "speaking"}
 
@@ -122,6 +128,12 @@ class Body:
         self.turning_off = False
         self.interrupt_sure = INTERRUPT_SURE   # Studio: how sure "Hey Riley" must be while she talks
         self.picture_seconds = 20              # Studio: how long a camera picture stays on the screen
+        self.move = None                       # the move reminder (move.py), if MOVE_REMINDER is on
+        self.move_due = False                  # time to tell you to move (the main loop does the talking)
+        self.move_hunting = None               # when she started looking round for you, for the reminder
+        self.move_search_wanted = None         # when the reminder first asked for a look round
+        self.last_sitter_check = -1e9
+        self.interrupted_by = None             # "tap" or "wake": what stopped her talking last time
         if button_pin:
             from gpiozero import Button  # only on a real Pi
             self.button = Button(int(button_pin))
@@ -210,6 +222,7 @@ class Body:
                     self.motion.last = None
                 self.look_for_faces(clock())
                 self.follow_speaker()
+                self.watch_sitting(clock())
             except Exception as e:  # the camera must never stop Riley listening
                 print(f"   ! camera: {e}", flush=True)
                 sleep(5)
@@ -279,7 +292,8 @@ class Body:
         if not (head and self.camera and (asked or self.follow)):
             return
         state = getattr(self.face, "state", "")
-        if getattr(head, "searching", None) is not None and (not self.talking or state == "listening"):
+        hunting = getattr(self, "move_hunting", None) is not None and not self.talking   # the move reminder's look round
+        if getattr(head, "searching", None) is not None and not hunting and (not self.talking or state == "listening"):
             head.stop_search()          # conversation over, or she's recording you: keep the head quiet
         may_search = self.talking and state not in ("listening", "sleeping")
         if not asked and not self.talking:              # (all through a conversation, answering too)
@@ -314,6 +328,191 @@ class Body:
                 and head.search()):
             print("   (can't see anyone: looking round)", flush=True)
 
+    # ---------------------------------------------- the move reminder (the decisions are in move.py)
+
+    def minutes_sitting(self):
+        """For Home Assistant's "Minutes sitting" sensor (0 while it's switched off)."""
+        return self.move.minutes_sitting(time.monotonic()) if self.move else None
+
+    def can_hunt(self):
+        """Can her head look round for you? (It needs the servos, HEAD_SEARCH=on and her moves on.)"""
+        head = self.head
+        return bool(head and hasattr(head, "search") and getattr(head, "enabled", True) and self.search_for_you)
+
+    def sitter_boxes(self):
+        """Where the person she's timing is in a picture: ([face boxes], picture width). Anyone's face,
+        or with MOVE_PERSON set, only theirs (recognising is slower, so only then)."""
+        if self.faces is None:                          # nobody taught yet: still find faces
+            self.faces = False
+            from .faces import Recogniser
+            self.faces = Recogniser()
+        if not self.faces:
+            return [], 320
+        person = self.move.person
+        if person and person in self.face_people:
+            from .faces import best_match
+            picture = self.camera.frame()
+            found = [box for box, d in self.faces.find_all(picture) if best_match(d, self.face_people)[0] == person]
+            return found, picture.shape[1]
+        import cv2
+        return self.faces.boxes(cv2.resize(self.camera.frame(), (320, 240))), 320
+
+    def watch_sitting(self, now):
+        """LESSON: the move reminder's eyes. Called by the camera's thread twice a second; every 2 s
+        (every half second while she's looking round) it checks you're still there, tells move.py,
+        and does what move.py decides: look round, or (via the main loop) remind you to move."""
+        m, head = self.move, self.head
+        if not m or not m.enabled or self.turning_off:
+            if self.move_hunting is not None and getattr(head, "searching", None) is not None:
+                head.stop_search()                      # switched off mid-look
+            self.move_hunting, self.move_due = None, False
+            return
+        if self.move_hunting is not None:               # is her look round over?
+            longest = (getattr(head, "search_passes", 2) * 4 * getattr(head, "search_range", 60)
+                       / getattr(head, "search_speed", 30) + 5)
+            if getattr(head, "searching", None) is None or now - self.move_hunting > longest:
+                if getattr(head, "searching", None) is not None:
+                    head.stop_search()
+                if m.last_seen is None or m.last_seen < self.move_hunting:
+                    print("   (move: looked round: can't see you)", flush=True)
+                self.move_hunting = None
+        every = 0.5 if self.move_hunting is not None else MOVE_LOOK_EVERY
+        if now - self.last_sitter_check < every:
+            return
+        self.last_sitter_check = now
+        if self.talking:
+            seen = True                                 # someone's talking to her: they're here
+        else:
+            boxes, width = self.sitter_boxes()
+            seen = bool(boxes)
+            person = getattr(head, "person", None) if head else None
+            facing = person and getattr(head, "clock", time.monotonic)() - person[1] < FOLLOW_HOLD
+            if boxes and head and (self.move_hunting is not None or facing):
+                # LESSON: found you by looking round? Keep facing you while you sit there, or she'd turn
+                # back to the middle, lose you, and look round all over again.
+                biggest = max(boxes, key=lambda b: b[2] * b[3])
+                zoom = (getattr(self, "camera_view", None) or (1,))[0]
+                found = bearing(biggest, width, head.angle["pan"], self.camera_hfov / zoom, self.follow_flip)
+                if self.move_hunting is not None:
+                    print(f"   (move: found you at {found:+.0f} degrees)", flush=True)
+                    self.move_hunting = None
+                head.look_at(found)
+        if seen:
+            if m.saw_you(now) == "arrived":
+                print("   (move: you sat down: counting from now)", flush=True)
+            minutes = m.minutes_sitting(now)
+            if minutes and minutes % 5 == 0 and minutes != getattr(self, "_move_said", None):
+                self._move_said = minutes
+                print(f"   (move: sitting {minutes} min)", flush=True)
+        quiet = m.is_quiet(time.localtime().tm_hour)
+        busy = self.talking or quiet or self.focus is not None or self.move_due
+        action = m.update(now, searching=self.move_hunting is not None,
+                          can_search=self.can_hunt() and not self.talking and not quiet, may_remind=not busy)
+        if action == "search":
+            self.hunt(now)
+            return
+        self.move_search_wanted = None
+        if action == "left":
+            print(f"   (move: away {m.brk / 60:g} min: that counts as a break, the count starts again)", flush=True)
+        elif action == "remind":
+            self.move_due = True
+
+    def hunt(self, now):
+        """The reminder wants to know where you are. Wake her eyes (a dozing head won't move) and look
+        round. If the head won't start yet (it rests 30 s after a look), try again for up to 45 s."""
+        if self.move_search_wanted is None:
+            self.move_search_wanted = now
+        self.face.someone_here()
+        if self.head.search():
+            self.move_hunting, self.move_search_wanted = now, None
+            self.move.looking(now)
+            print(f"   (move: can't see you for {now - self.move.last_seen:.0f} s: looking round)", flush=True)
+        elif now - self.move_search_wanted > 45:
+            self.move_search_wanted = None
+            self.move.looking(now)                      # couldn't look: carry on as if she had
+            print("   (move: couldn't look round: carrying on without)", flush=True)
+
+    def tapped(self):
+        """A tap on the screen or a press of the button (used up by asking)."""
+        hit = self.touched.is_set() or self.button_pressed.is_set()
+        if hit:
+            self.touched.clear()
+            self.button_pressed.clear()
+        return hit
+
+    def nudge_to_move(self):
+        """LESSON: the reminder itself. Like an announcement, but then she waits a few seconds for your
+        answer: "I moved", "later" (or "give me 5 minutes"), "okay", or a tap. Anything else goes to
+        the brain as a normal chat."""
+        m, now = self.move, time.monotonic()
+        if not m or not m.enabled or self.talking:
+            return
+        text, minutes = m.nudge_text(now), m.minutes_sitting(now)
+        m.nudged(now)
+        print(f"   (move: {minutes} min sitting: reminding you, nudge {m.nudges})", flush=True)
+        self.talking = True
+        try:
+            self.face.someone_here()
+            audio = self.brain.speak(text)
+            if not audio:
+                print("   ! move: couldn't get her voice from the brain", flush=True)
+                return
+            self.face.show_prop("🚶", f"{minutes}m", seconds=12)
+            self.mood("speaking", f"(saying) {text}")
+            self.face.set_state("surprised" if m.nudges == 1 else "unimpressed")
+            if self.head:
+                self.head.gesture("nod")
+            self.speaker.play(chime((659, 784, 988)))      # a different little tune from a reminder's
+            self.button_pressed.clear()
+            if not self.play(audio):
+                if self.interrupted_by == "tap":
+                    self.move_answer("moved", how="a tap")
+                else:                                      # "Hey Riley" over her: a normal chat
+                    self.wake.reset()
+                    self._converse()
+                return
+            if self._converse(greet=False, wait=MOVE_ANSWER_SECONDS, stop=self.tapped) == "stopped":
+                self.move_answer("moved", how="a tap or the button")
+        finally:
+            self.talking = False
+            self.after_speaking()
+
+    def move_heard(self, text):
+        """Something you said (one_turn calls this): an answer to a move reminder? Then she deals with
+        it here, and the brain isn't asked. Only short answers, soon after a reminder, count."""
+        m = self.move
+        if not m or not m.enabled or not m.waiting_for_answer(time.monotonic()):
+            return False
+        from .move import answer_kind
+        kind = answer_kind(text)
+        if not kind:
+            return False
+        self.move_answer(*kind, how=f'you said "{text.strip()}"')
+        return True
+
+    def move_answer(self, kind, minutes=None, how=""):
+        from .move import OKAY_MINUTES
+        m, now = self.move, time.monotonic()
+        if kind == "moved":
+            m.moved(now)
+            reply, face = random.choice(MOVED_REPLIES), "happy"
+            print(f"   (move: {how}: you moved, counting from 0 again)", flush=True)
+        elif kind == "later":
+            n = m.snooze(now, minutes)
+            reply, face = f"Okay. I'll remind you again in {n:g} minute{'' if n == 1 else 's'}.", "unimpressed"
+            print(f"   (move: {how}: snoozed {n:g} min)", flush=True)
+        else:
+            m.snooze(now, OKAY_MINUTES)
+            reply, face = "Great, off you go!", "happy"
+            print(f"   (move: {how}: okay, checking again in {OKAY_MINUTES} min)", flush=True)
+        audio = self.brain.speak(reply)
+        if audio:
+            self.mood("speaking", f"(saying) {reply}")
+            self.face.set_state(face)
+            if self.head and kind == "moved":
+                self.head.gesture("nod")
+            self.play(audio)
+
     # ---------------------------------------------- the Studio's LIVE tab (see robot_friend/live.py)
 
     def live_status(self, readings):
@@ -330,6 +529,8 @@ class Body:
         status["talking_level"] = int(self.speech_level())
         if self.focus:
             status["focus_left"], status["focus_nudges"] = self.focus.left(time.monotonic()), self.focus.nudges
+        if self.move and self.move.enabled:
+            status["sitting"] = self.move.minutes_sitting(time.monotonic())
         return status
 
     def do_command(self, c):
@@ -543,6 +744,14 @@ class Body:
         self.face.sleep_screen = s.get("sleep_screen", "both")
         self.face.night = ((s.get("quiet_from", 23), s.get("quiet_until", 7), s.get("night_brightness", 25) / 100)
                            if s.get("night_dim", "on") == "on" else None)
+        quiet = (s.get("quiet_from", 23), s.get("quiet_until", 7)) if s.get("move_quiet", "on") == "on" else (0, 0)
+        if self.move and self.move.set(                        # the move reminder (move.py)
+                enabled=s.get("move_reminder", "on") == "on", sit_minutes=s.get("move_sit_minutes", 45),
+                break_minutes=s.get("move_break_minutes", 2), snooze_minutes=s.get("move_snooze_minutes", 10),
+                repeat_minutes=s.get("move_repeat_minutes", 10), quiet=quiet):
+            m = self.move
+            print(f"   (move: settings: {'on' if m.enabled else 'off'}, {m.sit / 60:g} min sitting, {m.brk / 60:g} min "
+                  f"break, snooze {m.snooze_minutes:g}, ask again {m.repeat / 60:g}, quiet {m.quiet})", flush=True)
         self.face.clock_hours = s.get("clock_format", "24")   # 🎅 on, off or auto (the face checks the date)
         if s["replies"] != self.ack_phrases:
             print(f"   ({self.load_acks(s['replies'])} wake-word replies ready)", flush=True)
@@ -643,6 +852,7 @@ class Body:
                 heard = self.interrupt_heard(frame)
                 best = max(best, getattr(self.wake, "last_score", 0.0))
                 if heard or self.touched.is_set():      # "Hey Riley" or a tap
+                    self.interrupted_by = "wake" if heard else "tap"
                     self.touched.clear()
                     self.speaker.stop()
                     self.face.say(b"")                  # close the mouth
@@ -684,12 +894,20 @@ class Body:
         finally:
             self.talking = False
 
-    def _converse(self, sleepy=False):
-        self.mood("listening", "(go ahead, I'm listening)" + (" (sleepily)" if sleepy else ""))
-        self.acknowledge(sleepy)
-        wait = self.listen_seconds
+    def _converse(self, sleepy=False, greet=True, wait=None, stop=None):
+        """greet=False: she's just asked you something herself (a move reminder), so no "Yes?":
+        a soft chime and she listens. stop: see one_turn. Returns how the last turn ended."""
+        if greet:
+            self.mood("listening", "(go ahead, I'm listening)" + (" (sleepily)" if sleepy else ""))
+            self.acknowledge(sleepy)
+        else:
+            self.mood("listening", "(waiting for your answer)")
+            self.speaker.play(chime((660,), ms=90, volume=0.06))
+        wait = wait or self.listen_seconds
+        outcome = None
         for _ in range(MAX_FOLLOW_UPS + 1):
-            outcome = self.one_turn(wait)
+            outcome = self.one_turn(wait, stop=stop)
+            stop = None                                # only the first answer can be a tap
             if outcome == "interrupted":               # "Hey Riley!" while she was talking
                 self.wake.reset()
                 self.mood("listening", "(go ahead, I'm listening)")
@@ -704,10 +922,12 @@ class Body:
             self.speaker.play(chime((660,), ms=90, volume=0.06))
             wait = self.follow_up_seconds
         self.after_speaking()
+        return outcome
 
-    def one_turn(self, wait_seconds):
+    def one_turn(self, wait_seconds, stop=None):
         """Record you, send it to the brain, speak the reply.
-        Returns "question" (she asked you something), "done", "nothing" or "interrupted"."""
+        Returns "question" (she asked you something), "done", "nothing", "interrupted", or "stopped"
+        (stop() said True before you started talking: a tap or the button)."""
         # LESSON: the mic kept listening while Bolt said "Yes?" (or asked its question), so
         # its queue is full of Bolt's OWN VOICE. If we recorded that, Bolt would think you'd
         # started talking. So: wait a moment for the echo to die away, then throw it all out.
@@ -715,7 +935,9 @@ class Body:
         self.mic.flush()
         needs = self.speech_level()
         stats = {}
-        recording = record_until_quiet(self.mic, min_level=needs, stats=stats, wait_seconds=wait_seconds)
+        recording = record_until_quiet(self.mic, min_level=needs, stats=stats, wait_seconds=wait_seconds, stop=stop)
+        if recording is None and stats.get("stopped"):
+            return "stopped"
         if recording is None:
             self.mood("sleeping", f"(didn't hear anything: loudest sound {stats.get('loudest', 0):.0f}, "
                                   f"talking needs {needs:.0f}, background {self.background:.0f})")
@@ -729,6 +951,9 @@ class Body:
         for event in stream:
             if event[0] == "heard":
                 print(f"   you said: {event[1]}")
+                if self.move_heard(event[1]):           # "I moved" / "later", to a move reminder
+                    stream.close()                      # the brain needn't answer: she has
+                    return "done"
             elif event[0] == "mood":
                 reply_face = event[1] or "speaking"
                 if spoke:                               # a change of mood part-way through
@@ -851,6 +1076,9 @@ class Body:
             self.hear_background(frame)
             if self.announcements:
                 self.announce(self.announcements.pop(0))
+            elif self.move_due:
+                self.move_due = False
+                self.nudge_to_move()
             elif self.wake.heard(frame):
                 print(f"   (wake word score {self.wake.last_score:.2f}, {getattr(self.wake, 'in_a_row', 1)} in a row)", flush=True)
                 self.wake.reset()
@@ -859,7 +1087,16 @@ class Body:
             elif self.button_pressed.is_set() or self.touched.is_set():
                 self.button_pressed.clear()
                 self.touched.clear()
-                if not self.turning_off:
+                if self.turning_off:
+                    pass
+                elif self.move and self.move.enabled and self.move.waiting_for_answer(time.monotonic(), window=MOVE_TAP_SECONDS):
+                    self.talking = True                 # a tap just after a move reminder = "I moved"
+                    try:
+                        self.move_answer("moved", how="a tap")
+                    finally:
+                        self.talking = False
+                    self.after_speaking()
+                else:
                     print("   (woken by a touch or the button)", flush=True)
                     self.converse()
             else:
@@ -930,6 +1167,11 @@ def main():
         if body.faces:
             print(f"   (recognises {len(body.face_people)} face(s): {', '.join(body.face_people)})", flush=True)
         print("   (camera ready: looks when asked, wakes when it sees someone)", flush=True)
+        from .move import from_env as move_reminder
+        body.move = m = move_reminder()
+        if m:
+            print(f"   (move: reminder {'on' if m.enabled else 'off'}: {m.sit / 60:g} min sitting -> a nudge, {m.brk / 60:g} min away = a break,"
+                  f" watching {m.person or 'anyone'}, quiet {m.quiet[0]}:00-{m.quiet[1]}:00)", flush=True)
         threading.Thread(target=body.watch_camera, daemon=True).start()
     if body.touch:
         print("   (touch screen ready: tap to talk, hold to turn off)", flush=True)
@@ -946,7 +1188,7 @@ def main():
     threading.Thread(target=body.watch_settings, daemon=True).start()
     threading.Thread(target=body.watch_studio, daemon=True).start()     # the Studio's live tab   # the Studio's Body tab
     from .ha_sensors import start as start_sensors
-    sensors = start_sensors(body.status)
+    sensors = start_sensors(body.status, minutes_sitting=body.minutes_sitting if body.move else None)
     from .power import start as watch_power
     if watch_power(face, head, sensors):
         print("   (watching the power: a dip shows ⚡ and goes in the log)", flush=True)

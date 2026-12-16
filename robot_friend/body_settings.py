@@ -41,6 +41,10 @@ NUMBERS = {
     "night_brightness": ("Screen brightness at night (%)", 5, 100, 5, 25),
     "phone_sensitivity": ("Focus mode: how easily she spots a phone (higher = spots more, but more mistakes)", 1, 10, 1, 7),
     "camera_brightness": ("Camera brightness (0 = automatic)", -5, 5, 1, 0),
+    "move_sit_minutes": ("Move reminder: minutes sitting before she tells you to get up", 1, 180, 1, 45),
+    "move_break_minutes": ("Move reminder: minutes away that count as a break", 0.5, 30, 0.5, 2),
+    "move_snooze_minutes": ("Move reminder: minutes \"later\" waits", 1, 60, 1, 10),
+    "move_repeat_minutes": ("Move reminder: minutes before she asks again if you don't answer", 1, 60, 1, 10),
 }
 # name: (label, {value: what the Studio shows}, default). Pick-one-of settings.
 CHOICES = {
@@ -73,6 +77,8 @@ CHOICES = {
     "head_moods": ("Head poses for her moods (happy, sad, surprised, confused, sarcastic...)", {"on": "On", "off": "Off"}, "on"),
     "head_gestures": ("Shaking her head \"no\" and nodding \"yes\"", {"on": "On", "off": "Off"}, "on"),
     "head_lookaround": ("A look around when she announces something", {"on": "On", "off": "Off"}, "on"),
+    "move_reminder": ("Move reminder: she tells you to get up after sitting a while", {"on": "On", "off": "Off"}, "on"),
+    "move_quiet": ("Move reminder: silent during quiet hours' times", {"on": "On", "off": "Off (reminds you at any hour)"}, "on"),
 }
 OLD_VALUES = {True: "on", False: "off"}   # it used to be a tick box: saved settings from then still work
 REPLIES = ("replies", "What she says when she hears her name (one per line; empty = a soft chime)",
@@ -96,6 +102,8 @@ GROUPS = [
     ("People", ["greetings", "morning_brief", "recognise_faces"]),
     ("Quiet hours", ["quiet_hours", "quiet_from", "quiet_until"]),
     ("Focus mode", ["phone_sensitivity"]),
+    ("Move reminder", ["move_reminder", "move_sit_minutes", "move_break_minutes", "move_snooze_minutes",
+                       "move_repeat_minutes", "move_quiet"]),
     ("Extras", ["christmas_hat"]),
     # the Studio's MOVEMENT tab (her head): a third item says which tab a group goes on
     ("Overall", ["head_moves", "head_size"], "movement"),
@@ -171,6 +179,16 @@ NAMES = {
                     "you set still speak, and so does anything for someone at her desk."),
     "quiet_from": ("From", "The hour quiet hours start (23 = 11pm)."),
     "quiet_until": ("Until", "The hour they end (7 = 7am)."),
+    "move_reminder": ("Move reminder", "She counts how long you've been sitting in front of her camera and tells you to "
+                      "get up. Answer \"I moved\" (or tap her), \"later\", or \"give me 5 minutes\". If she can't see "
+                      "you, she looks round before deciding anything. Minutes sitting is on the Live tab."),
+    "move_sit_minutes": ("Sitting time", "Minutes sitting before the reminder."),
+    "move_break_minutes": ("Break", "Away this long (and not found when she looks round) counts as a break: "
+                           "the count starts again when you're back."),
+    "move_snooze_minutes": ("Snooze", "How long \"later\" waits. \"Give me 5 minutes\" waits 5."),
+    "move_repeat_minutes": ("Ask again", "No answer? She asks again after this long, while you're still sitting."),
+    "move_quiet": ("Quiet at night", "No move reminders between quiet hours' From and Until, even if quiet hours "
+                   "themselves are off."),
     "recognise_faces": ("Recognise faces", "Faces taught at the Pi (python -m bolt_body.faces enroll NAME). Only "
                                            "names leave the Pi: no pictures, no face data."),
 }

@@ -174,17 +174,22 @@ def chime(notes=(660, 880), ms=140, volume=0.12):
     return to_wav([struct.pack(f"<{len(samples)}h", *samples)])
 
 
-def record_until_quiet(mic, max_seconds=12, wait_seconds=4, quiet_seconds=1.0, min_level=400, stats=None):
+def record_until_quiet(mic, max_seconds=12, wait_seconds=4, quiet_seconds=1.0, min_level=400, stats=None, stop=None):
     """
     Record what you say after the wake word.
 
     LESSON: How does Bolt know you've finished talking?
     It listens to how LOUD each frame is. Once you've started speaking, a
     second of quiet means you've stopped. If you never start, it gives up.
+    stop: optional; if it says True before you start talking (a tap, say), give up straight away.
     """
     frames, started, quiet, loudest = [], False, 0, 0.0
     per_second = RATE / FRAME  # 12.5 frames a second (/ not //: // would round it down to 12)
     for i in range(int(max_seconds * per_second)):
+        if stop is not None and not started and stop():
+            if stats is not None:
+                stats["stopped"] = True
+            return None
         frame = mic.read()
         frames.append(frame)
         level = loudness(frame)

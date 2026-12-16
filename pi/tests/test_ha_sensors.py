@@ -37,7 +37,7 @@ def test_power_bits():
 
 def test_discovery_makes_one_device_with_every_sensor():
     messages = dict(hs.discovery_messages({"identifiers": ["riley_pi"], "name": "Riley"}))
-    assert len(messages) == len(hs.SENSORS) + 1
+    assert len(messages) == len(hs.SENSORS) + 1 - len(hs.OPTIONAL)        # the move reminder's sensor: only if on
     temp = messages["homeassistant/sensor/riley_pi/temperature/config"]
     assert temp["unit_of_measurement"] == "°C" and temp["device_class"] == "temperature"
     assert temp["availability_topic"] == hs.AVAILABLE and temp["state_topic"] == hs.STATE
@@ -45,6 +45,15 @@ def test_discovery_makes_one_device_with_every_sensor():
     assert messages["homeassistant/binary_sensor/riley_pi/power_problem/config"]["device_class"] == "problem"
     assert len({m["unique_id"] for m in messages.values()}) == len(messages)
     json.dumps(messages)                                                                   # all sendable
+
+
+def test_minutes_sitting_is_a_sensor_only_when_the_move_reminder_is_on():
+    messages = dict(hs.discovery_messages({"identifiers": ["riley_pi"]}, optional=("sitting",)))
+    sitting = messages["homeassistant/sensor/riley_pi/sitting/config"]
+    assert sitting["unit_of_measurement"] == "min" and sitting["state_class"] == "measurement"
+    assert "entity_category" not in sitting                                  # shown with Riley's main sensors
+    assert hs.Readings(minutes_sitting=lambda: 17).now()["sitting"] == 17
+    assert "sitting" not in hs.Readings().now()
 
 
 def test_off_unless_a_broker_is_set(monkeypatch):

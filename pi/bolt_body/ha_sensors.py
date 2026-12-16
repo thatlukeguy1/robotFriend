@@ -54,7 +54,9 @@ SENSORS = {
     "power": ("Power", None, None, "mdi:power-plug", True),
     "power_dips": ("Power dips", None, None, "mdi:flash-alert", True),   # since start-up: notify on a change
     "riley": ("Riley", None, None, "mdi:robot-happy", False),
+    "sitting": ("Minutes sitting", "min", None, "mdi:chair-rolling", False),   # the move reminder (move.py)
 }
+OPTIONAL = {"sitting"}              # only described to Home Assistant when they're switched on
 POWER_PROBLEM = "power_problem"     # a binary sensor: on = under-voltage or slowed down right now
 
 
@@ -129,8 +131,9 @@ def read_throttled(run=subprocess.run):
 class Readings:
     """Everything worth knowing about the Pi, read from Linux's own files."""
 
-    def __init__(self, riley_state=lambda: None):
+    def __init__(self, riley_state=lambda: None, minutes_sitting=None):
         self.riley_state = riley_state
+        self.minutes_sitting = minutes_sitting    # the move reminder's count, if it's on
         self.dips = lambda: None                  # set by power.py
         self.last_cpu = cpu_times(_read("/proc/stat") or "cpu 0 0 0 0")
 
@@ -143,7 +146,9 @@ class Readings:
         disk = shutil.disk_usage("/")
         uptime = float((_read("/proc/uptime") or "0").split()[0])
         power, problem = power_status(read_throttled())
+        extras = {"sitting": self.minutes_sitting()} if self.minutes_sitting else {}
         return {
+            **extras,
             "cpu": cpu_use,
             "temperature": round(int(temp) / 1000, 1) if temp.isdigit() else None,
             "memory": memory_percent(_read("/proc/meminfo")),
@@ -164,12 +169,15 @@ def device_info():
     return {"identifiers": [NODE], "name": "Riley", "manufacturer": "Raspberry Pi", "model": model}
 
 
-def discovery_messages(device=None):
-    """[(topic, payload)]: one description per sensor, for Home Assistant to create them from."""
+def discovery_messages(device=None, optional=()):
+    """[(topic, payload)]: one description per sensor, for Home Assistant to create them from.
+    optional: which of the OPTIONAL sensors are switched on."""
     device = device or device_info()
     common = {"state_topic": STATE, "availability_topic": AVAILABLE, "device": device}
     messages = []
     for key, (name, unit, device_class, icon, diagnostic) in SENSORS.items():
+        if key in OPTIONAL and key not in optional:
+            continue
         config = {**common, "name": name, "unique_id": f"{NODE}_{key}",
                   "value_template": f"{{{{ value_json.{key} }}}}"}
         if unit:
@@ -189,10 +197,12 @@ def discovery_messages(device=None):
 
 
 class HomeAssistantSensors:
-    def __init__(self, host, port=1883, user="", password="", every=30, riley_state=lambda: None):
+    def __init__(self, host, port=1883, user="", password="", every=30, riley_state=lambda: None,
+                 minutes_sitting=None):
         import paho.mqtt.client as mqtt
         self.every = every
-        self.readings = Readings(riley_state)
+        self.readings = Readings(riley_state, minutes_sitting)
+        self.optional = ("sitting",) if minutes_sitting else ()
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="riley-pi")
         if user:
             self.client.username_pw_set(user, password)
@@ -217,7 +227,7 @@ class HomeAssistantSensors:
             self._announce()                                       # HA restarted: describe ourselves again
 
     def _announce(self):
-        for topic, config in discovery_messages():
+        for topic, config in discovery_messages(optional=self.optional):
             self.client.publish(topic, json.dumps(config), retain=True)
         self.client.publish(AVAILABLE, "online", retain=True)
         self.publish()
@@ -235,7 +245,7 @@ class HomeAssistantSensors:
                 print(f"   ! Home Assistant sensors: {e}", flush=True)
 
 
-def start(riley_state=lambda: None):
+def start(riley_state=lambda: None, minutes_sitting=None):
     """Start reporting if MQTT_HOST is set in bolt.env. Returns the reporter, or None."""
     host = os.environ.get("MQTT_HOST", "").strip()
     if not host:
@@ -243,6 +253,7 @@ def start(riley_state=lambda: None):
     try:
         sensors = HomeAssistantSensors(host, os.environ.get("MQTT_PORT", "1883"), os.environ.get("MQTT_USER", ""),
                                        os.environ.get("MQTT_PASSWORD", ""), riley_state=riley_state,
+                                       minutes_sitting=minutes_sitting,
                                        every=max(10, int(os.environ.get("MQTT_EVERY", "30"))))
     except Exception as e:
         print(f"   ! Home Assistant sensors: {e}", flush=True)

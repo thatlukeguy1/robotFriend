@@ -219,7 +219,7 @@ class HeadMover:
                     k = (since - t0) / (t1 - t0)
                     tilt += a + (b - a) * (k * k * (3 - 2 * k))
                     break
-        if mood != "sleeping" and (self.idle_moves or mood != "idle"):
+        if mood != "sleeping" and (self.idle_moves or mood != "idle" or self.searching is not None):
             pan += self.eyes_x(t) * GLANCE_DEGREES * FOLLOW_EYES
             if self.person and t - self.person[1] < FOLLOW_HOLD:
                 pan += self.person[0]                     # facing whoever she's talking to
