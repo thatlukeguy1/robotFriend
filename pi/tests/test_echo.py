@@ -138,3 +138,14 @@ def test_a_slow_speaker_is_matched_by_stretching_her_voice(tmp_path, monkeypatch
     assert EchoCanceller().stretch == 1.0023                          # saved by the self-test
     (tmp_path / "echo.json").write_text('{"stretch": 7}')
     assert EchoCanceller().stretch == 1.0                             # nonsense is ignored
+
+
+def test_find_delay_when_her_voice_ends_before_the_mic():
+    # A short phrase ("Yes?") ends before the mic window does: this used to crash np.corrcoef
+    # ("all the input array dimensions ... must match exactly").
+    import numpy as np
+    from bolt_body.echo import find_delay
+    rng = np.random.default_rng(0)
+    voice = rng.normal(0, 3000, 11915)
+    mic = np.concatenate([np.zeros(500), voice, rng.normal(0, 100, 300)])
+    assert find_delay(mic, voice) == 500

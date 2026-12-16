@@ -92,7 +92,9 @@ def find_delay(mic, voice, max_delay=MAX_DELAY):
     # Double-check: at that delay, do her voice and the mic really go up and down together?
     # (A "correlation" of 1 = perfectly, 0 = not at all.) A peak in an echoey room is
     # sometimes a coincidence; the real delay matches clearly.
-    mine, theirs = mic[best:], voice[:n - best]
+    # (Her voice can end before the mic does, e.g. a short "Yes?": compare only where both have sound.)
+    both = min(n - best, len(voice))
+    mine, theirs = mic[best:best + both], voice[:both]
     if len(mine) < BLOCK:
         return None
     match = float(np.corrcoef(mine, theirs)[0, 1]) if np.std(mine) > 0 and np.std(theirs) > 0 else 0.0
