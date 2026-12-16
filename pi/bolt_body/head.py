@@ -25,6 +25,17 @@ LESSON: being gentle with servos
 * Everything passes through servos.Neck, which keeps every angle inside what the printed neck
   allows. No mood, setting or bug can drive the head into the yoke.
 
+LESSON: looking round for you
+=============================
+The camera only sees about 66 degrees, so if you call her from the side she can't see you. Once
+you've spoken and no face is in view, she sweeps her head slowly one way, then the other, then back
+to the middle (a sine wave: slow at the ends, so the camera gets a good look there). The moment
+the camera finds a face, the sweep stops and the normal following takes over. After a couple of
+sweeps with nobody found she gives up, goes back to the middle, and the pan servo goes limp as
+usual. She won't start again for a while, so she doesn't spend a whole conversation searching.
+She never sweeps while she's listening to you: servos whirr, and the mic would hear that instead
+of your words (main.py's follow_speaker stops the sweep whenever she listens).
+
 Angles are degrees from the middle. tilt + = face up. pan + = whichever way SERVO_PAN_REVERSE
 makes it (see LEARN.md: set it so + turns her to HER left).
 """
@@ -78,6 +89,19 @@ RELEASE_PAN_AFTER = 3.0  # seconds still before pan goes limp
 RATE = 25                # updates a second
 FOLLOW_HOLD = 8.0        # after losing sight of you, keep facing where you were this long
 FOLLOW_STEADY = 3.0      # ignore changes smaller than this (degrees): no hunting from side to side
+# Looking round for you (see search()): how far each way, how fast, how many tries, and how long
+# to wait before trying again after giving up. bolt.env can change them (HEAD_SEARCH_...).
+SEARCH_RANGE = 60.0      # degrees each way. With a 66 degree camera that sees about 93 degrees each side
+SEARCH_SPEED = 30.0      # degrees a second (roughly): slow enough for the camera to spot a face
+SEARCH_PASSES = 2        # left-right-back sweeps before she gives up
+SEARCH_REST = 30.0       # after giving up, don't start again for this long
+
+
+def _env_number(name, default, low, high):
+    try:
+        return max(low, min(high, float(os.environ.get(name, default))))
+    except ValueError:
+        return default
 
 
 class HeadMover:
@@ -97,6 +121,11 @@ class HeadMover:
         self.manual = None                               # (pan, tilt, until) from the Studio's sliders
         self.rest_until = 0.0                            # after a power dip: hold still until then (power.py)
         self.person = None                               # (pan towards them, when last seen)
+        self.searching = None                            # when a sweep for you started (see search())
+        self.gave_up_at = -1e9                           # when the last sweep found nobody
+        self.search_range = _env_number("HEAD_SEARCH_RANGE", SEARCH_RANGE, 10, 90)
+        self.search_speed = _env_number("HEAD_SEARCH_SPEED", SEARCH_SPEED, 5, 60)
+        self.search_passes = _env_number("HEAD_SEARCH_PASSES", SEARCH_PASSES, 1, 5)
         self._stop = threading.Event()
         self._thread = None
 
@@ -125,6 +154,34 @@ class HeadMover:
                 return
             pan = old + (pan - old) * 0.5
         self.person = (pan, now)
+        self.searching = None                            # found you: stop looking round
+
+    def search(self):
+        """The camera can't see anyone: start sweeping left and right to find you. Does nothing if
+        she's already sweeping, still facing where she last saw you, or gave up a moment ago."""
+        now = self.clock()
+        if self.searching is not None or self.current_mood() == "sleeping":
+            return False
+        if self.person and now - self.person[1] < FOLLOW_HOLD:
+            return False
+        if now - self.gave_up_at < SEARCH_REST:
+            return False
+        self.searching = now
+        return True
+
+    def stop_search(self):
+        """The conversation's over: stop looking (without counting it as giving up)."""
+        self.searching = None
+
+    def sweep(self, t):
+        """How far round the sweep is at time t: 0, out to one side, across to the other, back to
+        0, once per pass. None once the passes are done (and she's given up)."""
+        once = 4 * self.search_range / self.search_speed     # seconds for one there-and-back
+        since = t - self.searching
+        if since >= once * self.search_passes:
+            self.searching, self.gave_up_at = None, t
+            return None
+        return self.search_range * math.sin(since / once * 2 * math.pi)
 
     # ------------------------------------------------ what the head should be doing
     def current_mood(self):
@@ -166,6 +223,10 @@ class HeadMover:
             pan += self.eyes_x(t) * GLANCE_DEGREES * FOLLOW_EYES
             if self.person and t - self.person[1] < FOLLOW_HOLD:
                 pan += self.person[0]                     # facing whoever she's talking to
+            elif self.searching is not None:
+                pan += self.sweep(t) or 0.0               # looking round for you
+        if mood == "sleeping":
+            self.searching = None
         pose = {"pan": pan, "tilt": tilt}
         if self.motion:
             name, started = self.motion

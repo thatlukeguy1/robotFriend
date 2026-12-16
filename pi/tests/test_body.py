@@ -630,3 +630,88 @@ def test_the_dance_tune_is_a_short_wav_in_time_with_the_dance():
         seconds = w.getnframes() / w.getframerate()
     assert abs(seconds - BEAT * LENGTH_BEATS) < 0.05
     assert abs(KEYFRAMES["dance"][-1][0] - seconds) < 0.3          # the head finishes with the tune
+
+
+class SweepHead:
+    """A pretend head that notes what follow_speaker asks of it."""
+    def __init__(self):
+        self.angle, self.searching, self.calls = {"pan": 0.0, "tilt": 0.0}, None, []
+
+    def search(self):
+        self.calls.append("search")
+        self.searching = 1.0
+        return True
+
+    def stop_search(self):
+        self.calls.append("stop")
+        self.searching = None
+
+    def look_at(self, pan):
+        self.calls.append(("look", round(pan)))
+        self.searching = None
+
+
+def follow_body(found):
+    import numpy as np
+    from types import SimpleNamespace as Obj
+    body = Body(PretendBrain(), PretendMic([QUIET] * 3), PretendSpeaker(), PretendWake())
+    body.head = SweepHead()
+    body.camera = Obj(frame=lambda: np.zeros((480, 640, 3), np.uint8))
+    body.faces = Obj(boxes=lambda picture: list(found))
+    body.face = Obj(state="listening")
+    body.talking = True
+    return body
+
+
+def test_no_face_while_she_thinks_starts_a_look_round_but_never_while_she_listens():
+    body = follow_body([])
+    for _ in range(5):
+        body.follow_speaker()
+    assert body.head.calls == []                                 # listening: the mic needs quiet
+    body.face.state = "thinking"
+    body.follow_speaker()
+    assert body.head.calls == ["search"]                         # after two empty pictures in a row
+    body.face.state = "speaking"                                 # she's answering: keeps looking...
+    body.faces.boxes = lambda picture: [(0, 100, 40, 40)]        # ...and finds you on the left
+    body.follow_speaker()
+    assert body.head.calls[-1][0] == "look" and body.head.calls[-1][1] > 20
+
+
+def test_one_missed_picture_doesnt_start_a_look_round():
+    body = follow_body([(140, 100, 40, 40)])
+    body.face.state = "thinking"
+    body.follow_speaker()
+    body.faces.boxes = lambda picture: []                        # a blink
+    body.follow_speaker()
+    assert "search" not in body.head.calls
+
+
+def test_the_look_round_stops_when_she_listens_or_the_conversation_ends_and_can_be_switched_off():
+    body = follow_body([])
+    body.face.state = "thinking"
+    body.follow_speaker(); body.follow_speaker()
+    body.face.state = "listening"                                # she asked you something: quiet
+    body.follow_speaker()
+    assert body.head.calls == ["search", "stop"]
+    body.face.state = "speaking"
+    body.follow_speaker()
+    body.talking = False
+    body.follow_speaker()
+    assert body.head.calls == ["search", "stop", "search", "stop"]
+    body = follow_body([])
+    body.face.state = "thinking"
+    body.search_for_you = False                                  # HEAD_SEARCH=off
+    for _ in range(3):
+        body.follow_speaker()
+    assert body.head.calls == []
+
+
+def test_she_keeps_facing_you_while_she_answers():
+    body = follow_body([(0, 100, 40, 40)])                       # you, on her left
+    body.face.state = "speaking"                                 # a long answer: still following
+    body.follow_speaker()
+    assert body.head.calls and body.head.calls[-1][0] == "look"
+    body.talking = False                                         # conversation over: no following
+    body.head.calls.clear()
+    body.follow_speaker()
+    assert body.head.calls == []
