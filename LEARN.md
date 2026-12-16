@@ -1835,6 +1835,7 @@ Riley's Pi can show up in Home Assistant as a device called **Riley**, with:
 | Power, Power problem | from the Pi's own power check: "under-voltage" means the supply's too weak |
 | Started | when the Pi last switched on |
 | Riley | awake, dozing, talking, screen off, turning off |
+| Minutes sitting | how long you've been sitting in front of her (the move reminder; only if it's on) |
 
 If her program stops (or the Pi loses power), they all go **unavailable**, which you can
 use in an automation ("tell me if Riley's been unavailable for 10 minutes").
@@ -1914,6 +1915,30 @@ mosquitto_pub -h "$MQTT_HOST" -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t test -m hi
    its own from the `passwd` file.)
 
 `update.sh` also makes `bolt.env` readable by you only, as it now holds two passwords.
+
+## The move reminder: "time to get up!"
+
+Like the Uno R3 desk reminder, but Riley's camera is the sensor. The decisions are in
+`pi/bolt_body/move.py` (read its LESSONs); `main.py` does the looking and the talking.
+
+1. When she sees a face, she starts counting. She checks every 2 seconds.
+2. **One missed picture never counts.** Only after 20 s with no face (`MOVE_LOST_SECONDS`) does she
+   wonder where you went, and then she **looks round for you** with her head (the same sweep as
+   "Looking round for you" above) before deciding anything. Found you to one side? She keeps facing you.
+3. Gone for 2 minutes (`MOVE_BREAK_MINUTES`)? That's a break, and the count starts again, but only
+   after she's **looked round one more time** to be sure.
+4. Sitting for 45 minutes (`MOVE_SIT_MINUTES`)? If she can't see you right then, she looks round
+   first (no nagging an empty chair). Then a little tune, a 🚶 on her screen, and she tells you.
+5. She listens for 6 seconds: **"I moved"** (or "done", "I'm back") starts the count again;
+   **"later"** snoozes 10 minutes, **"give me 5 minutes"** snoozes 5; **"okay"** checks again in 5.
+   A **tap** or the **button** (up to 2 minutes after) means "I moved". Anything longer goes to the
+   brain as a normal chat. No answer? She asks again in 10 minutes (`MOVE_REPEAT_MINUTES`).
+6. She keeps quiet while you're talking to her, during focus mode, and in quiet hours
+   (`MOVE_QUIET_FROM` 23 until `MOVE_QUIET_UNTIL` 7).
+
+`MOVE_PERSON=Luke` makes only your taught face count (slower, and it needs `faces enroll`).
+To try it quickly, put `MOVE_SIT_MINUTES=2` and `MOVE_BREAK_MINUTES=1` in `bolt.env`, restart, and
+watch: `journalctl -u bolt-body -f | grep move`. Put them back afterwards!
 
 ## Moods, props and timers on her screen
 
