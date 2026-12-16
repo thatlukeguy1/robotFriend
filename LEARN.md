@@ -1052,8 +1052,8 @@ mood the face already shows gets a matching head movement.
   the chime plays: "excuse me!". It's a list of keyframes (`KEYFRAMES` in `head.py`), so it's easy
   to reshape.
 
-* **Turning to face you** (`follow_speaker` in `main.py`): while she's *listening or thinking* in a
-  conversation (never while idle: no following people round the room), the camera looks twice a
+* **Turning to face you** (`follow_speaker` in `main.py`): all through a conversation (listening,
+  thinking and answering) (never while idle: no following people round the room), the camera looks twice a
   second, finds the biggest face, and she turns towards it. The camera turns WITH her head, so the
   maths is "where the head is now, plus how far off-centre the face is" (the camera sees 66° across).
   Changes under 3° are ignored and bigger ones go half way at a time, so she settles on you instead
@@ -1063,7 +1063,7 @@ mood the face already shows gets a matching head movement.
 * **Looking round for you** (`search()` in `head.py`): if she wakes and the camera can't see a
   face, she slowly sweeps her head 60° one way, then the other, then back (a sine wave, so she's
   slowest at the ends where the camera gets its best look). The moment a face turns up, the sweep
-  stops and the following above takes over, even if she's already answering. Two sweeps with nobody
+  stops and the following above takes over. Two sweeps with nobody
   found and she gives up, comes back to the middle, and won't try again for 30 s. `HEAD_SEARCH=off`
   turns it off; `HEAD_SEARCH_RANGE`, `HEAD_SEARCH_SPEED` and `HEAD_SEARCH_PASSES` tune it.
 

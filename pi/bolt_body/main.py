@@ -267,23 +267,21 @@ class Body:
                 self.brain.presence(name)
 
     def follow_speaker(self):
-        """LESSON: turning to face you. Only while she's listening or thinking in a conversation
+        """LESSON: turning to face you. Only during a conversation: listening, thinking AND answering
         (never while idle: no following people round the room), twice a second, she finds the
         biggest face in a small picture and turns her head towards it. The camera turns WITH her
         head, so a face at the picture's edge means "turn this much MORE": its angle is where the
         head is now, plus how far off-centre the face is. Pictures never leave the Pi.
         No face while she's listening? She looks round for you (head.py's search()), and keeps
-        checking the camera until the sweep finds you or gives up, even once she starts talking."""
+        checking the camera until the sweep finds you or gives up."""
         head = self.head
         asked = time.monotonic() < self.follow_until      # the Studio's "Follow my face" button
         if not (head and self.camera and (asked or self.follow)):
             return
-        searching = getattr(head, "searching", None) is not None
-        if searching and not self.talking:              # conversation over: stop looking round
-            head.stop_search()
-            searching = False
+        if getattr(head, "searching", None) is not None and not self.talking:
+            head.stop_search()                          # conversation over: stop looking round
         listening = self.talking and getattr(self.face, "state", "") in ("listening", "thinking")
-        if not asked and not listening and not searching:   # (a sweep keeps looking while she talks)
+        if not asked and not self.talking:              # (all through a conversation, answering too)
             return
         if self.faces is None:                          # nobody taught yet: still find faces
             self.faces = False

@@ -683,3 +683,14 @@ def test_the_look_round_stops_when_the_conversation_does_and_can_be_switched_off
     body.search_for_you = False                                  # HEAD_SEARCH=off
     body.follow_speaker()
     assert body.head.calls == []
+
+
+def test_she_keeps_facing_you_while_she_answers():
+    body = follow_body([(0, 100, 40, 40)])                       # you, on her left
+    body.face.state = "speaking"                                 # a long answer: still following
+    body.follow_speaker()
+    assert body.head.calls and body.head.calls[-1][0] == "look"
+    body.talking = False                                         # conversation over: no following
+    body.head.calls.clear()
+    body.follow_speaker()
+    assert body.head.calls == []
