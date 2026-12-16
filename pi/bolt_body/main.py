@@ -108,6 +108,7 @@ class Body:
         self.follow = os.environ.get("HEAD_FOLLOW", "on").lower() not in ("off", "0", "no")
         self.camera_hfov = float(os.environ.get("CAMERA_HFOV", "66"))   # Camera Module 3: 66; the Wide: 102
         self.follow_flip = os.environ.get("HEAD_FOLLOW_REVERSE", "0") in ("1", "yes", "true")
+        self.search_for_you = os.environ.get("HEAD_SEARCH", "on").lower() not in ("off", "0", "no")
         self.focus = None                  # a focus session in progress (focus.py)
         self.phone_sure = PHONE_SURE       # Studio: phone sensitivity
         self.things_lock = threading.Lock()  # the object finder: the 📷 view and focus mode take turns
@@ -270,12 +271,19 @@ class Body:
         (never while idle: no following people round the room), twice a second, she finds the
         biggest face in a small picture and turns her head towards it. The camera turns WITH her
         head, so a face at the picture's edge means "turn this much MORE": its angle is where the
-        head is now, plus how far off-centre the face is. Pictures never leave the Pi."""
+        head is now, plus how far off-centre the face is. Pictures never leave the Pi.
+        No face while she's listening? She looks round for you (head.py's search()), and keeps
+        checking the camera until the sweep finds you or gives up, even once she starts talking."""
         head = self.head
         asked = time.monotonic() < self.follow_until      # the Studio's "Follow my face" button
         if not (head and self.camera and (asked or self.follow)):
             return
-        if not asked and not (self.talking and getattr(self.face, "state", "") in ("listening", "thinking")):
+        searching = getattr(head, "searching", None) is not None
+        if searching and not self.talking:              # conversation over: stop looking round
+            head.stop_search()
+            searching = False
+        listening = self.talking and getattr(self.face, "state", "") in ("listening", "thinking")
+        if not asked and not listening and not searching:   # (a sweep keeps looking while she talks)
             return
         if self.faces is None:                          # nobody taught yet: still find faces
             self.faces = False
@@ -291,6 +299,8 @@ class Body:
             biggest = max(boxes, key=lambda b: b[2] * b[3])
             zoom = (getattr(self, "camera_view", None) or (1,))[0]   # zoomed in = a narrower view
             head.look_at(bearing(biggest, 320, pan_now, self.camera_hfov / zoom, self.follow_flip))
+        elif listening and self.search_for_you and hasattr(head, "search") and head.search():
+            print("   (can't see anyone: looking round)", flush=True)
 
     # ---------------------------------------------- the Studio's LIVE tab (see robot_friend/live.py)
 

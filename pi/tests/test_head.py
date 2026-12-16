@@ -258,3 +258,63 @@ def test_she_dances_both_ways_then_settles_even_with_gestures_off():
     assert max(pans) > 15 and min(pans) < -15
     run(mover, clock, 2)
     assert abs(mover.angle["pan"]) < 0.5 and mover.motion is None
+
+
+def sweep_pans(mover, clock, seconds):
+    pans = []
+    for _ in range(int(seconds * H.RATE)):
+        clock.t += 1 / H.RATE
+        mover.step()
+        pans.append(mover.angle["pan"])
+    return pans
+
+
+def test_with_nobody_in_view_she_looks_both_ways_then_gives_up_and_goes_limp():
+    mover, neck, face, clock = setup(state="listening")
+    run(mover, clock, 1)
+    assert mover.search()
+    once = 4 * mover.search_range / mover.search_speed           # seconds for one sweep
+    pans = sweep_pans(mover, clock, once * mover.search_passes + 0.5)
+    assert max(pans) > 40 and min(pans) < -40                    # a good look each way
+    assert all(abs(p) <= LIMITS["pan"] for p in pans)
+    assert mover.searching is None                               # given up...
+    run(mover, clock, 3)
+    assert abs(mover.angle["pan"]) < 1                           # ...and back to the middle
+    face.state = "idle"                                          # conversation over (listening nods keep it busy)
+    run(mover, clock, H.RELEASE_PAN_AFTER + 2)
+    assert neck.channel["pan"] in neck.released                  # then the pan servo rests as usual
+    assert not mover.search()                                    # and no new sweep straight away
+    clock.t += H.SEARCH_REST
+    assert mover.search()                                        # but later, yes
+
+
+def test_finding_you_stops_the_sweep_and_she_faces_you():
+    mover, neck, face, clock = setup(state="listening")
+    mover.search()
+    run(mover, clock, 1.5)
+    assert mover.angle["pan"] > 10                               # on her way round
+    mover.look_at(-35)                                           # the camera spotted you
+    assert mover.searching is None
+    run(mover, clock, 2)
+    assert abs(mover.angle["pan"] + 35) < 2
+
+
+def test_no_sweep_while_she_can_still_see_you_or_is_asleep():
+    mover, neck, face, clock = setup(state="listening")
+    mover.look_at(20)
+    assert not mover.search()                                    # still facing where you were
+    mover, neck, face, clock = setup(dozing=True)
+    assert not mover.search()
+    mover, neck, face, clock = setup(state="listening")
+    mover.search()
+    face.dozing = True                                           # dozed off mid-sweep: stop
+    run(mover, clock, 0.2)
+    assert mover.searching is None
+
+
+def test_the_sweep_can_be_tuned_from_bolt_env(monkeypatch):
+    monkeypatch.setenv("HEAD_SEARCH_RANGE", "500")
+    monkeypatch.setenv("HEAD_SEARCH_SPEED", "nonsense")
+    mover, neck, face, clock = setup()
+    assert mover.search_range == 90                              # never past the neck's limit
+    assert mover.search_speed == H.SEARCH_SPEED                  # a typo falls back to the default

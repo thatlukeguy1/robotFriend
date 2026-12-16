@@ -630,3 +630,56 @@ def test_the_dance_tune_is_a_short_wav_in_time_with_the_dance():
         seconds = w.getnframes() / w.getframerate()
     assert abs(seconds - BEAT * LENGTH_BEATS) < 0.05
     assert abs(KEYFRAMES["dance"][-1][0] - seconds) < 0.3          # the head finishes with the tune
+
+
+class SweepHead:
+    """A pretend head that notes what follow_speaker asks of it."""
+    def __init__(self):
+        self.angle, self.searching, self.calls = {"pan": 0.0, "tilt": 0.0}, None, []
+
+    def search(self):
+        self.calls.append("search")
+        self.searching = 1.0
+        return True
+
+    def stop_search(self):
+        self.calls.append("stop")
+        self.searching = None
+
+    def look_at(self, pan):
+        self.calls.append(("look", round(pan)))
+        self.searching = None
+
+
+def follow_body(found):
+    import numpy as np
+    from types import SimpleNamespace as Obj
+    body = Body(PretendBrain(), PretendMic([QUIET] * 3), PretendSpeaker(), PretendWake())
+    body.head = SweepHead()
+    body.camera = Obj(frame=lambda: np.zeros((480, 640, 3), np.uint8))
+    body.faces = Obj(boxes=lambda picture: list(found))
+    body.face = Obj(state="listening")
+    body.talking = True
+    return body
+
+
+def test_no_face_while_listening_starts_a_look_round():
+    body = follow_body([])
+    body.follow_speaker()
+    assert body.head.calls == ["search"]
+    body.face.state = "speaking"                                 # she's answering: keeps looking...
+    body.faces.boxes = lambda picture: [(0, 100, 40, 40)]        # ...and finds you on the left
+    body.follow_speaker()
+    assert body.head.calls[-1][0] == "look" and body.head.calls[-1][1] > 20
+
+
+def test_the_look_round_stops_when_the_conversation_does_and_can_be_switched_off():
+    body = follow_body([])
+    body.follow_speaker()
+    body.talking = False
+    body.follow_speaker()
+    assert body.head.calls == ["search", "stop"]
+    body = follow_body([])
+    body.search_for_you = False                                  # HEAD_SEARCH=off
+    body.follow_speaker()
+    assert body.head.calls == []
