@@ -300,6 +300,9 @@ class Body:
             found = bearing(biggest, 320, pan_now, self.camera_hfov / zoom, self.follow_flip)
             if getattr(head, "searching", None) is not None:
                 print(f"   (found a face at {found:+.0f} degrees: facing it)", flush=True)
+            elif time.monotonic() - getattr(self, "said_face_at", -1e9) > 2:   # for checking it turns the RIGHT way
+                self.said_face_at = time.monotonic()
+                print(f"   (face seen: head at {pan_now:+.0f}, turning to {found:+.0f})", flush=True)
             head.look_at(found)
             self.missed_faces = 0
             return
